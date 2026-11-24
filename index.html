@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f12">
+<meta name="color-scheme" content="dark">
+<title>Logbook harcama defteri</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Logbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap">
+<style>
+/* VOICE   a working instrument for one pilot: calm, exact, readable at a glance
+   IDEA    a glass-cockpit display: dark panel, EFIS colour logic (cyan = actual, magenta = plan, green/amber/red = state)
+   PICTURE the living-budget instrument with its data block beside it, like a gauge next to its readout table
+   COLOUR  ground #0a0f12, panel #111a1f, ink #e8eef2, cyan #46c2df (marks #2a9cb9), magenta #e38fe0, status green/amber/red
+   TYPE    system sans (SF Pro on iPhone); B612, the Airbus cockpit face, only for instrument readouts
+   LAYOUT  one 640px column; phone: period bar, instrument + data block, plan/actual, blocks, lists; fixed tab bar */
+:root{color-scheme:dark;--bg:#0a0f12;--panel:#111a1f;--panel2:#18242c;--sunk:#0c1317;--line:#1e2c34;--line2:#2b3c47;--ink:#e8eef2;--ink2:#a9b6bf;--ink3:#7c8c97;--cyan:#46c2df;--mark:#2a9cb9;--wash:rgba(42,156,185,.16);--plan:#e38fe0;--quiet:#5d6e7a;--good:#3ccb72;--caution:#f5b324;--warning:#e5484d;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--instr:"B612",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--tabh:62px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+svg text{font-family:var(--font);font-size:13px;fill:var(--ink3);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+svg .vlab{fill:var(--ink);font-weight:600}
+svg .plab{fill:var(--plan);font-weight:600}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,15,18,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top-in{max-width:640px;margin:0 auto;min-height:58px;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px;color:var(--cyan);flex:none}
+.per{display:flex;align-items:center}
+.per-l{text-align:center;line-height:1.15;padding:0 2px;min-width:112px}
+.per-l b{display:block;font-size:15px;font-weight:650}
+.per-l span{font-size:13px;color:var(--ink2);white-space:nowrap}
+@media (max-width:440px){.brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.top-r{justify-self:end;display:flex;align-items:center}
+.ib{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;border-radius:12px;color:var(--ink2);flex:none}
+.ib:hover{background:var(--panel2);color:var(--ink)}
+.ib svg{width:22px;height:22px}
+.ib[disabled]{opacity:.25;pointer-events:none}
+.app{max-width:640px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) calc(var(--tabh) + 40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;font-size:13px;color:var(--ink2);padding:8px 8px 4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);margin-bottom:12px}
+.note>span{flex:1 1 220px;padding-bottom:4px}
+.note.warn{border-color:rgba(245,179,36,.45)}
+.note.trip{border-color:rgba(70,194,223,.5);color:var(--ink)}
+.link{border:0;background:transparent;color:var(--cyan);font-weight:600;font-size:15px;padding:10px 0;min-height:44px}
+.note .link{font-size:13px;white-space:nowrap;padding:6px 8px;margin-left:auto;min-height:36px}
+.sub .link{min-height:0;padding:0;font-size:inherit}
+.sec{margin-top:28px}
+h2{font-size:17px;line-height:1.3;font-weight:650;letter-spacing:-.01em;margin-bottom:10px;text-wrap:balance}
+.sub{font-size:13px;color:var(--ink2);line-height:1.45}
+.sub+.sub{margin-top:4px}
+.inst{border:1px solid var(--line2);border-radius:22px;padding:12px 12px 12px;background:radial-gradient(120% 80% at 30% 0%,#15232c 0%,var(--panel) 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 4px}
+.cap b{font-size:15px;font-weight:650}
+.cap span{font-size:13px;color:var(--ink2);white-space:nowrap}
+.ig{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6px 12px;align-items:center}
+@media (max-width:359px){.ig{grid-template-columns:minmax(0,1fr)}}
+.gauge{position:relative;width:100%;aspect-ratio:1/.82}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gauge svg text{stroke:#13212a}
+.readout{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.readout .v{font:700 clamp(19px,6vw,30px)/1 var(--instr);letter-spacing:-.01em;white-space:nowrap}
+.readout .l{font-size:13px;color:var(--ink2);margin-top:4px}
+.dt .st{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-bottom:6px;font-size:13px;color:var(--ink);font-weight:600}
+.dt dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.dt dt,.dt dd{padding:6px 0;border-top:1px solid var(--line)}
+.dt dt{font-size:13px;color:var(--ink2);align-self:center}
+.dt dd{margin:0;text-align:right;font-weight:650;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dt dd.neg{color:#ff7a7e}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:13px;color:var(--ink2);margin:8px 0 0}
+.legend.left{justify-content:flex-start;margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.k-line{width:16px;height:3px;border-radius:2px;display:inline-block}
+.k-sq{width:10px;height:10px;border-radius:2px;display:inline-block}
+.k-tri{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--plan);display:inline-block}
+.k-tick{width:3px;height:13px;border-radius:2px;background:var(--warning);display:inline-block}
+.ann{display:inline-block;font:700 12px/1 var(--instr);letter-spacing:.04em;padding:5px 6px 4px;border-radius:4px;border:1.5px solid currentColor}
+.ann.normal{color:var(--good)}
+.ann.caution{color:#14110a;background:var(--caution);border-color:var(--caution)}
+.ann.warning{color:#fff;background:var(--warning);border-color:var(--warning)}
+.ann.off{color:var(--ink3)}
+.pa{width:100%;border-collapse:collapse;font-size:14px}
+.pa th{font-weight:600;color:var(--ink2);font-size:13px;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line2)}
+.pa th:first-child,.pa td:first-child{text-align:left}
+.pa td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pa td:first-child{color:var(--ink2);white-space:normal}
+.pa tr.hl td{font-weight:650;color:var(--ink)}
+.pa td small{display:block;font-size:13px;color:var(--ink3);font-weight:400}
+.pa td b{font-weight:650}
+.up{color:#ff7a7e}
+.dn{color:var(--good)}
+.blk{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 16px}
+.blk+.blk{margin-top:10px}
+.blk h3{font-size:15px;font-weight:650;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.blk h3 .link{min-height:0;padding:0;font-size:14px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--ink2)}
+.kv dd{margin:0;text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--good)}
+.warn{color:var(--caution)}
+.bad{color:#ff7a7e}
+.env{position:relative;height:12px;border-radius:6px;background:var(--panel2);margin:10px 0 6px}
+.env i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--mark);min-width:2px}
+.env i.caution{background:var(--caution)}
+.env i.warning{background:var(--warning)}
+.env b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px}
+.env b.bud{background:var(--plan)}
+.env b.max{background:var(--warning)}
+.envl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2)}
+.rows{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:6px 10px}
+.row .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);color:var(--ink2)}
+.row .ic svg{width:17px;height:17px}
+.row .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .val{font-size:15px;font-weight:650;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .val small{font-weight:400;color:var(--ink2);font-size:13px}
+.row .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--panel2);position:relative;overflow:hidden}
+.row .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--mark);min-width:2px}
+.row .bar i.caution{background:var(--caution)}
+.row .bar i.warning{background:var(--warning)}
+.row .meta{grid-column:2/4;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);margin-top:-2px}
+.st-caution{color:var(--caution)}
+.st-warning{color:#ff7a7e}
+.cc{padding-top:18px;margin-top:22px;border-top:1px solid var(--line)}
+.cc:first-of-type{margin-top:4px;border-top:0;padding-top:4px}
+.fig{position:relative;width:100%}
+.fig svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig .hit{touch-action:pan-y;cursor:crosshair}
+details.tbl{margin-top:8px}
+details.tbl summary{font-size:13px;color:var(--ink2);min-height:36px;display:flex;align-items:center;cursor:pointer;width:max-content}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--ink2)}
+th:first-child,td:first-child{text-align:left}
+tr.day td{font-weight:650;color:var(--ink);border-top:1px solid var(--line2)}
+tr.it td{color:var(--ink2)}
+tr.it td:first-child{padding-left:14px;white-space:normal}
+.filters{display:grid;gap:10px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:14px;line-height:1.2;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#05212a;font-weight:650}
+.inp{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--sunk);font-size:16px;color:var(--ink)}
+.inp::placeholder{color:var(--ink3)}
+.inp.sm{width:auto;max-width:180px}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+.sumline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sumline>div{padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.sumline .k{font-size:13px;color:var(--ink2)}
+.sumline .v{font-weight:650;white-space:nowrap;font-size:16px}
+.grp h3{font-size:13px;font-weight:600;color:var(--ink2);margin:18px 0 2px}
+.tx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 0;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.tx .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);color:var(--ink)}
+.tx .ic svg{width:20px;height:20px}
+.tx.inc .ic{color:var(--good)}
+.tx.pay .ic{color:var(--cyan)}
+.tx.virt .ic{background:transparent;border:1px dashed var(--line2);color:var(--ink2)}
+.tx .t1,.tx .t2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .t1{font-size:16px}
+.tx .t2{font-size:13px;color:var(--ink2)}
+.tx .am{text-align:right;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tx .am small{display:block;font-size:13px;font-weight:400;color:var(--ink3)}
+.tx.inc .am{color:var(--good)}
+.tag{display:inline-block;font-size:12px;line-height:1;padding:3px 6px;border-radius:6px;background:rgba(70,194,223,.14);color:var(--cyan);margin-right:6px;vertical-align:1px}
+.empty{padding:22px 0}
+.empty p{color:var(--ink2);font-size:15px;margin-bottom:6px}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-weight:600;font-size:15px}
+.btn.pri{background:var(--cyan);border-color:var(--cyan);color:#05212a}
+.btn.dng{background:transparent;border-color:rgba(229,72,77,.55);color:#ff8a8d}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.debt{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.debt-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.debt-h .n{font-size:16px;font-weight:600}
+.debt-h .b{font-size:20px;font-weight:700;white-space:nowrap;letter-spacing:-.01em}
+.debt-h>:nth-child(even){text-align:right}
+.set{display:grid;gap:22px}
+.fld{display:grid;gap:6px}
+.fld>label,.fld>.fl{font-size:13px;color:var(--ink2)}
+.hint{font-size:13px;color:var(--ink3)}
+.lims{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.lims label{display:grid;gap:4px;font-size:13px;color:var(--ink2)}
+.box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:grid;gap:12px}
+.box h3{font-size:16px;font-weight:650}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--cyan)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,19,23,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tab-in{max-width:640px;margin:0 auto;height:var(--tabh);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left))}
+.tab{display:grid;justify-items:center;gap:2px;border:0;background:transparent;color:var(--ink3);font-size:13px;padding:6px 0;min-height:50px}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--cyan)}
+.tab.add{justify-self:center;width:56px;height:56px;min-height:0;border-radius:18px;background:var(--cyan);color:#05212a;place-items:center;transform:translateY(-12px);box-shadow:0 0 0 5px var(--bg)}
+.tab.add svg{width:28px;height:28px;stroke-width:2.2}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.pn{position:relative;width:100%;max-width:560px;max-height:calc(100% - 16px - env(safe-area-inset-top));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-bottom:0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:rise .22s ease-out}
+@keyframes rise{from{transform:translateY(28px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pn{animation:none}}
+.pn-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 10px 4px 14px}
+.pn-h h2{margin:0;font-size:18px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.seg button{min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--ink2);font-weight:600;font-size:14px;padding:0 4px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.amt{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:8px 12px 0}
+.amt .c{font:400 24px/1 var(--instr);color:var(--ink2)}
+.amt .n{font:700 clamp(38px,11vw,46px)/1.05 var(--instr);letter-spacing:-.02em;white-space:nowrap}
+.amt .n.ph{color:var(--ink3)}
+.amt-s{min-height:22px;text-align:center;font-size:13px;color:var(--ink2);padding:2px 12px 6px}
+.pn-b{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px 16px;display:grid;gap:16px;align-content:start;border-top:1px solid var(--line)}
+.pn-f{padding:8px 12px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.fl{font-size:13px;color:var(--ink2);margin-bottom:7px;display:block}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cat{display:grid;justify-items:center;align-content:center;gap:5px;min-height:66px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink2);font-size:13px;line-height:1.1;text-align:center}
+.cat svg{width:22px;height:22px}
+.cat[aria-pressed="true"]{border-color:var(--cyan);background:rgba(70,194,223,.12);color:var(--ink)}
+.cat[aria-pressed="true"] svg{color:var(--cyan)}
+.fxrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--ink2)}
+.fxrow .inp{width:120px}
+.rule{font-size:13px;line-height:1.4;color:#f3cf7a;background:rgba(245,179,36,.08);border:1px solid rgba(245,179,36,.32);border-radius:10px;padding:8px 10px;margin-top:8px}
+.rule.red{color:#ff9a9d;background:rgba(229,72,77,.08);border-color:rgba(229,72,77,.4)}
+.rule.info{color:var(--ink2);background:var(--sunk);border-color:var(--line)}
+.rule:empty{display:none}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kp button{height:48px;border:0;border-radius:12px;background:var(--panel2);color:var(--ink);font:600 22px/1 var(--font);display:grid;place-items:center}
+.kp button:active{background:var(--line2)}
+.kp svg{width:24px;height:24px}
+.save{margin-top:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--cyan);color:#05212a;font-weight:700;font-size:17px}
+.save[disabled]{opacity:.35}
+.tip{position:fixed;z-index:70;pointer-events:none;background:#eef3f6;color:#0a0f12;border-radius:9px;padding:7px 10px;font-size:13px;line-height:1.35;max-width:250px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.tip b{display:block;font-size:15px}
+.tip span{display:block}
+.tip[hidden]{display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 20px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 14px;border-radius:14px;background:#22323c;border:1px solid var(--line2);font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast[hidden]{display:none}
+.toast .link{font-size:14px;padding:6px 8px;min-height:36px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:700px){.app{padding-top:22px}.cats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.3 13.2 20.7 10.8"/><path d="M7.5 12.4h3l1.5 1.6 1.5-1.6h3"/></svg><span>Logbook</span></div>
+    <div class="per" id="per">
+      <button class="ib" id="pPrev" data-act="pprev" aria-label="Önceki dönem"></button>
+      <div class="per-l" aria-live="polite"><b id="pName"></b><span id="pSpan"></span></div>
+      <button class="ib" id="pNext" data-act="pnext" aria-label="Sonraki dönem"></button>
+    </div>
+    <div class="top-r"><button class="ib" data-act="go" data-v="ayarlar" aria-label="Ayarlar" id="setBtn"></button></div>
+  </div>
+</header>
+<main class="app" id="view" tabindex="-1"></main>
+<nav class="tabbar" aria-label="Bölümler">
+  <div class="tab-in">
+    <button class="tab" data-act="go" data-v="ozet" data-ic="ozet">Özet</button>
+    <button class="tab" data-act="go" data-v="kayitlar" data-ic="kayitlar">Kayıtlar</button>
+    <button class="tab add" data-act="add" aria-label="Kayıt ekle" data-ic="plus"></button>
+    <button class="tab" data-act="go" data-v="analiz" data-ic="analiz">Analiz</button>
+    <button class="tab" data-act="go" data-v="borc" data-ic="borc">Borç</button>
+  </div>
+</nav>
+<div class="sheet" id="sheet" hidden><div class="bd" data-act="close"></div><div class="pn" id="pn" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(() => {
+'use strict';
+const MODE = 'prod';
+const PREVIEW = MODE !== 'prod';
+const VERSION = '1.0';
+
+/* ================= helpers ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const now = () => Date.now();
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + now().toString(36) + Math.random().toString(36).slice(2, 10);
+const round2 = n => Math.round(n * 100) / 100;
+const sum = (a, f = x => x) => a.reduce((s, x) => s + (+f(x) || 0), 0);
+const lower = s => String(s || '').toLocaleLowerCase('tr');
+const nz = v => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+
+const NF0 = new Intl.NumberFormat('tr-TR', {maximumFractionDigits: 0});
+const NF2 = new Intl.NumberFormat('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const NFC = new Intl.NumberFormat('tr-TR', {notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 1});
+const NFR = new Intl.NumberFormat('tr-TR', {maximumFractionDigits: 4});
+function money(n, o = {}) {
+  const v = Math.abs(n || 0);
+  const cents = Math.round(v * 100) % 100 !== 0;
+  const body = (cents && v < 10000) || o.dec ? NF2.format(v) : NF0.format(Math.round(v));
+  const sign = n < 0 ? '−' : (o.plus && n > 0 ? '+' : '');
+  return sign + '₺' + body;
+}
+const moneyR = (n, o) => money(Math.round(n || 0), o);
+const moneyC = n => (n < 0 ? '−' : '') + '₺' + NFC.format(Math.abs(Math.round(n || 0)));
+const pct = x => '%' + NF0.format(Math.round((x || 0) * 100));
+function parseNum(s) {
+  s = String(s ?? '').trim().replace(/[\s₺]/g, '');
+  if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if ((s.match(/\./g) || []).length > 1 || /^\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const dayDiff = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const MON3 = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const thisYear = () => new Date().getFullYear();
+const fDay = s => { const d = pd(s); return `${d.getDate()} ${MON3[d.getMonth()]}`; };
+const fDate = s => { const d = pd(s); return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== thisYear() ? ' ' + d.getFullYear() : ''}`; };
+const fDayLong = s => { const d = pd(s); return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${DAYS[d.getDay()]}`; };
+const fTime = t => { if (!t) return '—'; const d = new Date(t); return `${fDate(ymd(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/* ================= icons ================= */
+const IC = {
+  market: '<path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/>',
+  restoran: '<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.2 1.4-3.5 4.4-3.5 8v2H17"/>',
+  ulasim: '<rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M8.5 6.5h7M7.5 17.5V20M16.5 17.5V20"/><circle cx="8.6" cy="14.3" r=".9"/><circle cx="15.4" cy="14.3" r=".9"/>',
+  araba: '<path d="M5 17v-5.2l1.9-4.6A2 2 0 0 1 8.8 6h6.4a2 2 0 0 1 1.9 1.2l1.9 4.6V17"/><path d="M3.5 17h17M5 12h14M6.5 17v2.5M17.5 17v2.5"/><circle cx="8.2" cy="14.5" r=".8"/><circle cx="15.8" cy="14.5" r=".8"/>',
+  fatura: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  telefon: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+  giyim: '<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  egitim: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11M21.5 9v5"/>',
+  saglik: '<rect x="3.5" y="6" width="17" height="14" rx="2.5"/><path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6M12 9.5v7M8.5 13h7"/>',
+  kira: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5 19 9M14.2 8.8l2 2"/>',
+  gezi: '<path d="M12 2.8c.8 0 1.4.7 1.4 1.6V9l6.8 3.9v1.9l-6.8-1.9v4.4l2.1 1.6v1.7L12 19.7l-3.5.9v-1.7l2.1-1.6v-4.4l-6.8 1.9v-1.9L10.6 9V4.4c0-.9.6-1.6 1.4-1.6z"/>',
+  beklenmedik: '<path d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.2v.3"/>',
+  maas: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/>',
+  ek: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+  iade: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  gelir: '<path d="M4 13.5 6.5 5h11l2.5 8.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>',
+  odeme: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  taksit: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M8 5.5v13M13 5.5v13" stroke-dasharray="2 2.5"/>',
+  ozet: '<path d="M4.5 17.5a8.5 8.5 0 1 1 15 0"/><path d="m12 13.5 4-4"/><circle cx="12" cy="13.5" r="1.3"/>',
+  kayitlar: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1.1"/><circle cx="4.8" cy="12" r="1.1"/><circle cx="4.8" cy="17.5" r="1.1"/>',
+  analiz: '<path d="M4 20h16"/><path d="M7 16.5V11M12 16.5V6M17 16.5V13"/>',
+  borc: '<path d="m4 6 6 6 4-4 6 6"/><path d="M20 9.5V14h-4.5"/>',
+  ayarlar: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  left: '<path d="m15 5-7 7 7 7"/>',
+  right: '<path d="m9 5 7 7-7 7"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  back: '<path d="M9 5h10a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H9l-6-7z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/>'
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || IC.beklenmedik}</svg>`;
+
+/* ================= reference data ================= */
+const CATS = [
+  {id: 'market', name: 'Market ve gıda', short: 'Market'},
+  {id: 'restoran', name: 'Restoran, kafe, sipariş', short: 'Restoran'},
+  {id: 'ulasim', name: 'Ulaşım', short: 'Ulaşım'},
+  {id: 'araba', name: 'Araba, yakıt, otopark', short: 'Araba'},
+  {id: 'fatura', name: 'Ev faturaları', short: 'Faturalar'},
+  {id: 'telefon', name: 'Telefon ve abonelikler', short: 'Telefon'},
+  {id: 'giyim', name: 'Giyim, eşya, alışveriş', short: 'Alışveriş'},
+  {id: 'egitim', name: 'Eğitim, sınav, resmi', short: 'Eğitim'},
+  {id: 'saglik', name: 'Sağlık, bakım, diğer', short: 'Sağlık'},
+  {id: 'kira', name: 'Kira', short: 'Kira'},
+  {id: 'gezi', name: 'Gezi ve tek seferlik', short: 'Gezi'},
+  {id: 'beklenmedik', name: 'Beklenmedik', short: 'Beklenmedik'}
+];
+const LIVING = ['market', 'restoran', 'ulasim', 'araba', 'fatura', 'telefon', 'giyim', 'egitim', 'saglik', 'beklenmedik'];
+const INCS = [
+  {id: 'maas', name: 'Maaş', short: 'Maaş'},
+  {id: 'ek', name: 'Ek gelir', short: 'Ek gelir'},
+  {id: 'iade', name: 'İade', short: 'İade'},
+  {id: 'gelir', name: 'Diğer gelir', short: 'Diğer'}
+];
+const CATMAP = Object.fromEntries([...CATS, ...INCS].map(c => [c.id, c]));
+const catName = id => (CATMAP[id] || {name: 'Diğer'}).name;
+const catShort = id => (CATMAP[id] || {short: 'Diğer'}).short;
+const CUR = [{c: 'TRY', s: '₺', n: 'TL'}, {c: 'EUR', s: '€', n: 'Euro'}, {c: 'USD', s: '$', n: 'Dolar'}, {c: 'JPY', s: '¥', n: 'Yen'}, {c: 'THB', s: '฿', n: 'Baht'}, {c: 'GBP', s: '£', n: 'Sterlin'}, {c: 'KRW', s: '₩', n: 'Won'}, {c: 'MYR', s: 'RM', n: 'Ringgit'}];
+const curSym = c => (CUR.find(x => x.c === c) || {s: c}).s;
+const FX0 = {date: '2026-11-24', EUR: 55.43, USD: 50.59, JPY: 0.3179, THB: 1.4886, GBP: 66.19, KRW: 0.03763, MYR: 12.29};
+
+/* ================= state ================= */
+const KEY = 'logbook:v2';
+const COLS = ['txs', 'debts', 'snaps', 'plan', 'trips', 'settings'];
+let storageOK = true;
+const METHODS0 = () => [
+  {id: 'a-banka', name: 'A Banka Kartı', kind: 'debit'},
+  {id: 'y-banka', name: 'Y Banka Kartı', kind: 'debit'},
+  {id: 'y-kredi', name: 'Y Kredi Kartı', kind: 'credit'},
+  {id: 'nakit', name: 'Nakit', kind: 'cash'},
+  {id: 'havale', name: 'Havale/FAST', kind: 'transfer'}
+];
+const freshSettings = () => ({id: 'settings', startDay: 5, dueDay: 15, minPct: 40, budget: 0, limits: {}, methods: METHODS0(), last: {expense: 'y-kredi', income: 'y-banka', payment: 'y-banka'}, rules: true, activeTrip: '', tripGroups: [], updatedAt: 0, deleted: false});
+function fresh() {
+  return {
+    v: 2, settings: freshSettings(), txs: [], snaps: [], plan: [], trips: [], fx: {},
+    debts: [{id: 'd-kart', name: 'Y Kredi Kartı', kind: 'card', limit: null, target: '', order: 1, src: 'base', createdAt: 0, updatedAt: 0, deleted: false}],
+    conn: {url: '', key: '', since: 0, lastSync: 0, lastError: ''},
+    dirty: {txs: {}, debts: {}, snaps: {}, plan: {}, trips: {}, settings: {}},
+    meta: {sample: false, created: now()}
+  };
+}
+function normalize(s) {
+  const f = fresh();
+  s.settings = Object.assign(freshSettings(), s.settings || {});
+  s.settings.last = Object.assign(f.settings.last, s.settings.last || {});
+  if (!Array.isArray(s.settings.methods) || !s.settings.methods.length) s.settings.methods = METHODS0();
+  if (!s.settings.methods.find(m => m.id === 'havale')) s.settings.methods.push(METHODS0()[4]);
+  if (!Array.isArray(s.settings.tripGroups)) s.settings.tripGroups = [];
+  for (const k of ['txs', 'debts', 'snaps', 'plan', 'trips']) if (!Array.isArray(s[k])) s[k] = [];
+  s.fx = s.fx || {};
+  s.conn = Object.assign(f.conn, s.conn || {});
+  s.dirty = Object.assign(f.dirty, s.dirty || {});
+  for (const c of COLS) s.dirty[c] = s.dirty[c] || {};
+  s.meta = Object.assign(f.meta, s.meta || {});
+  return s;
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    return s && s.v === 2 ? normalize(s) : null;
+  } catch (e) { storageOK = false; return null; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; } catch (e) { storageOK = false; } }
+let state = load();
+const S = () => state.settings;
+const live = a => a.filter(x => !x.deleted);
+const method = id => S().methods.find(m => m.id === id) || {id, name: id || '—', kind: 'debit'};
+const isCredit = id => method(id).kind === 'credit';
+const mShort = id => method(id).name.replace(/ Kartı$/, '');
+function touch(c, rec) { rec.updatedAt = now(); state.dirty[c][rec.id] = true; }
+function commit() { save(); scheduleSync(); }
+const tripOf = id => state.trips.find(t => t.id === id && !t.deleted) || null;
+const groupOf = id => (S().tripGroups || []).find(g => g.id === id) || null;
+const debtsSorted = () => live(state.debts).sort((a, b) => (a.order || 99) - (b.order || 99) || String(a.name).localeCompare(String(b.name)));
+const cardDebt = () => debtsSorted().find(d => d.kind === 'card') || null;
+/* Plan rules are personal: their texts arrive with the private start file (settings.ruleText) and sync via the sheet. */
+const RT = k => S().rules ? String((S().ruleText || {})[k] || '') : '';
+const ruleDiv = (k, cls = '') => RT(k) ? `<div class="rule ${cls}">${esc(RT(k))}</div>` : '';
+
+/* ================= periods & plan ================= */
+function pKey(s) { const sd = S().startDay; let [y, m, d] = s.split('-').map(Number); if (d < sd) { m--; if (m < 1) { m = 12; y--; } } return `${y}-${pad(m)}`; }
+function pAdd(k, n) { let [y, m] = k.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return `${y}-${pad(m)}`; }
+function pRange(k) { const sd = S().startDay; const [y, m] = k.split('-').map(Number); const start = ymd(new Date(y, m - 1, sd)); const end = ymd(new Date(y, m, sd - 1)); return {start, end, days: dayDiff(start, end) + 1}; }
+const pName = k => { const [y, m] = k.split('-').map(Number); return MONTHS[m - 1] + (y !== thisYear() ? ' ' + y : ''); };
+const pShort = (k, yr) => { const [y, m] = k.split('-').map(Number); return MON3[m - 1] + (yr || y !== thisYear() ? ' ’' + String(y).slice(2) : ''); };
+const pSpan = k => { const r = pRange(k); return `${fDay(r.start)} – ${fDay(r.end)}`; };
+function dueIn(cutStr) { const c = pd(cutStr); let m = c.getMonth(); if (S().dueDay <= c.getDate()) m++; return ymd(new Date(c.getFullYear(), m, S().dueDay)); }
+const planOf = P => state.plan.find(r => r.id === P && !r.deleted) || null;
+function budgetOf(P) { const r = planOf(P); return r ? (+r.living || 0) : (+S().budget || 0); }
+function limitOf(P, cat) {
+  const r = planOf(P);
+  if (r) { if (cat === 'kira') return +r.rent || 0; if (cat === 'gezi') return +r.trip || 0; return nz(r.limits ? r.limits[cat] : null); }
+  return nz(S().limits[cat]);
+}
+
+/* ================= calculations ================= */
+function splitAmt(total, n) { const per = Math.floor(total / n * 100) / 100; const a = Array(n).fill(per); a[n - 1] = round2(total - per * (n - 1)); return a; }
+const bucketOf = t => t.trip ? 'trip' : t.cat === 'kira' ? 'rent' : t.cat === 'gezi' ? 'oneoff' : 'living';
+let C = null, STC = {}, renderVer = 0;
+function calc() {
+  const ent = [], inc = [], pay = [];
+  for (const t of live(state.txs)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date || '') || !Number.isFinite(+t.amount)) continue;
+    const p0 = pKey(t.date);
+    if (t.kind === 'expense') {
+      const n = Math.max(1, t.inst | 0), b = bucketOf(t);
+      if (n === 1) ent.push({t, p: p0, p0, a: t.amount, k: 1, n: 1, b});
+      else splitAmt(t.amount, n).forEach((a, i) => ent.push({t, p: pAdd(p0, i), p0, a, k: i + 1, n, b}));
+    } else if (t.kind === 'income') inc.push({t, p: p0});
+    else if (t.kind === 'payment') pay.push({t, p: p0});
+  }
+  const snaps = live(state.snaps).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s.date || '') && state.debts.some(d => d.id === s.debtId && !d.deleted)).sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+  C = {ent, inc, pay, snaps};
+  STC = {};
+}
+function stats(P) {
+  if (STC[P]) return STC[P];
+  const r = pRange(P);
+  const E = C.ent.filter(e => e.p === P);
+  const st = {P, r, E, total: 0, living: 0, rent: 0, oneoff: 0, trip: 0, carriedLiving: 0, carried: 0, income: 0, paid: 0, future: 0, byCat: {}, card: {}, fut: {}, futItems: {}, daily: new Array(r.days).fill(0), dailyItems: Array.from({length: r.days}, () => [])};
+  for (const e of E) {
+    st.total += e.a; st[e.b] += e.a;
+    if (e.k > 1) { st.carried += e.a; if (e.b === 'living') st.carriedLiving += e.a; }
+    if (e.b === 'living') st.byCat[e.t.cat] = (st.byCat[e.t.cat] || 0) + e.a;
+    if (e.k === 1) { const i = dayDiff(r.start, e.t.date); if (i >= 0 && i < r.days) { st.daily[i] += e.a; st.dailyItems[i].push(e); } }
+    if (isCredit(e.t.method)) { const c = st.card[e.t.method] || (st.card[e.t.method] = {total: 0, pesin: 0, inst: 0}); c.total += e.a; if (e.n > 1) c.inst += e.a; else c.pesin += e.a; }
+  }
+  for (const e of C.ent) if (e.p > P && e.p0 <= P) { st.fut[e.p] = (st.fut[e.p] || 0) + e.a; (st.futItems[e.p] = st.futItems[e.p] || []).push(e); st.future += e.a; }
+  for (const x of C.inc) if (x.p === P) st.income += x.t.amount;
+  for (const x of C.pay) if (x.p === P) st.paid += x.t.amount;
+  for (const k of ['total', 'living', 'rent', 'oneoff', 'trip', 'carried', 'carriedLiving', 'income', 'paid', 'future']) st[k] = round2(st[k]);
+  STC[P] = st;
+  return st;
+}
+const catAmt = (st, id) => id === 'kira' ? st.rent : id === 'gezi' ? round2(st.trip + st.oneoff) : (st.byCat[id] || 0);
+function tempo(st) {
+  const td = today(), cur = pKey(td), P = st.P, r = st.r;
+  const elapsed = P < cur ? r.days : P > cur ? 0 : dayDiff(r.start, td) + 1;
+  const f = elapsed / r.days;
+  const B = budgetOf(P);
+  const proj = (P === cur && elapsed > 0) ? st.carriedLiving + (st.living - st.carriedLiving) / f : st.living;
+  let status = null;
+  if (B > 0) status = st.living > B ? 'warning' : (P === cur && proj > B) ? 'caution' : 'normal';
+  return {cur, elapsed, f, B, proj, status, isCur: P === cur, isPast: P < cur, isFuture: P > cur};
+}
+function balAt(debtId, date) { let v = null; for (const s of C.snaps) { if (s.date > date) break; if (s.debtId === debtId) v = s; } return v; }
+function totalAt(date) { let t = 0, any = false; for (const d of debtsSorted()) { const s = balAt(d.id, date); if (s) { t += +s.balance || 0; any = true; } } return any ? t : null; }
+function interestIn(P) { const r = pRange(P); const xs = C.snaps.filter(s => s.date >= r.start && s.date <= r.end && nz(s.interest) !== null); return xs.length ? sum(xs, s => s.interest) : null; }
+function periodBounds() {
+  const cur = pKey(today());
+  let lo = cur, hi = cur;
+  for (const e of C.ent) { if (e.p < lo) lo = e.p; if (e.p > hi) hi = e.p; }
+  for (const x of [...C.inc, ...C.pay]) { if (x.p < lo) lo = x.p; if (x.p > hi) hi = x.p; }
+  for (const p of live(state.plan)) { if (p.id > hi) hi = p.id; }
+  return {lo, hi};
+}
+function groupSpend(gid, excludeId) {
+  let s = 0; const by = {};
+  for (const t of live(state.txs)) {
+    if (t.kind !== 'expense' || !t.trip || t.id === excludeId) continue;
+    const tr = tripOf(t.trip); if (!tr || tr.group !== gid) continue;
+    s += t.amount; by[t.trip] = (by[t.trip] || 0) + t.amount;
+  }
+  return {total: round2(s), by};
+}
+
+/* ================= sample data (preview only) ================= */
+function sampleState() { return fresh(); }
+function removeSample() {
+  for (const c of ['txs', 'snaps', 'plan', 'trips', 'debts']) state[c] = state[c].filter(x => x.src !== 'sample');
+  if (!state.debts.length) state.debts = fresh().debts;
+  S().tripGroups = (S().tripGroups || []).filter(g => g.id !== 'ornek');
+  if (S().activeTrip && !tripOf(S().activeTrip)) S().activeTrip = '';
+  state.meta.sample = false;
+  save();
+}
+
+/* ================= start file import ================= */
+function importStart(obj) {
+  if (!obj || obj.type !== 'logbook-baslangic' || !Array.isArray(obj.plan)) throw new Error('Bu dosya bir Logbook başlangıç dosyası değil.');
+  if (state.meta.sample) removeSample();
+  const t = now();
+  const s = S();
+  Object.assign(s, obj.settings || {}, {id: 'settings'});
+  normalize(state);
+  touch('settings', state.settings);
+  for (const c of ['debts', 'snaps', 'plan', 'trips']) {
+    for (const r of obj[c] || []) {
+      const rec = Object.assign({}, r, {createdAt: r.createdAt || t, src: r.src || 'import', deleted: false});
+      const i = state[c].findIndex(x => x.id === rec.id);
+      if (i < 0) state[c].push(rec); else state[c][i] = rec;
+      touch(c, rec);
+    }
+  }
+  save();
+  scheduleSync(300);
+  return {plan: obj.plan.length, debts: (obj.debts || []).length, snaps: (obj.snaps || []).length};
+}
+
+/* ================= sync with Google Sheets (Apps Script) ================= */
+const SY = {busy: false, timer: null, again: false};
+const pendingCount = () => sum(COLS, c => Object.keys(state.dirty[c] || {}).length);
+function scheduleSync(delay = 1500) {
+  if (PREVIEW || !state.conn.url || !state.conn.key) return;
+  clearTimeout(SY.timer);
+  SY.timer = setTimeout(syncNow, delay);
+}
+function recOf(c, id) { return c === 'settings' ? (id === 'settings' ? state.settings : null) : state[c].find(x => x.id === id); }
+function pack(c, r) {
+  if (c !== 'settings') return r;
+  const data = Object.assign({}, r); delete data.id; delete data.updatedAt; delete data.deleted;
+  return {id: 'settings', data, updatedAt: r.updatedAt || 0, deleted: false};
+}
+function mergeIn(c, inc) {
+  if (!inc || !inc.id) return false;
+  if (c === 'settings') {
+    if (inc.id !== 'settings' || !inc.data) return false;
+    if (state.dirty.settings.settings && (S().updatedAt || 0) > (inc.updatedAt || 0)) return false;
+    state.settings = Object.assign(freshSettings(), inc.data, {id: 'settings', updatedAt: inc.updatedAt || 0, deleted: false});
+    normalize(state);
+    return true;
+  }
+  const arr = state[c];
+  const i = arr.findIndex(x => x.id === inc.id);
+  if (i < 0) { arr.push(inc); return true; }
+  if (state.dirty[c][inc.id] && (arr[i].updatedAt || 0) > (inc.updatedAt || 0)) return false;
+  arr[i] = inc;
+  return true;
+}
+async function api(body) {
+  const res = await fetch(state.conn.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({key: state.conn.key}, body))});
+  let j;
+  try { j = await res.json(); } catch (e) { throw new Error('nojson'); }
+  if (!j || !j.ok) throw new Error((j && j.error) || 'hata');
+  return j;
+}
+function syncErr(e) {
+  const m = e && e.message;
+  return m === 'auth' ? 'Gizli anahtar tabloyla eşleşmiyor.' : m === 'nojson' ? 'Tablodan beklenen yanıt gelmedi. Dağıtımda erişim "Herkes" olarak seçili mi?' : m === 'busy' ? 'Tablo meşgul, biraz sonra tekrar denenecek.' : 'İnternete ya da tabloya ulaşılamadı. Kayıtların bu cihazda duruyor, bağlantı gelince gönderilecek.';
+}
+async function syncNow() {
+  if (PREVIEW || !state.conn.url || !state.conn.key) return;
+  if (SY.busy) { SY.again = true; return; }
+  SY.busy = true;
+  const sent = {}, changes = {};
+  for (const c of COLS) {
+    sent[c] = {}; changes[c] = [];
+    for (const id of Object.keys(state.dirty[c])) {
+      const r = recOf(c, id);
+      if (!r) { delete state.dirty[c][id]; continue; }
+      changes[c].push(pack(c, r)); sent[c][id] = r.updatedAt;
+    }
+  }
+  let changed = false;
+  const errBefore = state.conn.lastError;
+  try {
+    const j = await api({action: 'sync', since: state.conn.since || 0, changes});
+    for (const c of COLS) for (const id in sent[c]) { const r = recOf(c, id); if (!r || r.updatedAt === sent[c][id]) delete state.dirty[c][id]; }
+    for (const c of COLS) for (const inc of ((j.data || {})[c] || [])) if (mergeIn(c, inc)) changed = true;
+    state.conn.since = Math.max(0, (j.now || 0) - 3000);
+    state.conn.lastSync = now(); state.conn.lastError = '';
+  } catch (e) {
+    state.conn.lastError = syncErr(e);
+  } finally {
+    SY.busy = false;
+    save();
+    const ae = document.activeElement;
+    const typing = ae && ae.closest && ae.closest('#view') && ae.matches('input, select, textarea');
+    const need = changed || errBefore !== state.conn.lastError || ui.view === 'ayarlar';
+    if (need && !typing && $('#sheet').hidden) render();
+    else if (changed) SY.renderLater = true;
+    if (SY.again) { SY.again = false; scheduleSync(800); }
+  }
+}
+
+/* ================= ui state & routing ================= */
+const VIEWS = ['ozet', 'kayitlar', 'analiz', 'borc', 'gezi', 'ayarlar'];
+const ui = {view: 'ozet', P: null, filter: 'all', q: '', lastFocus: null, planP: null};
+let F = null, undoBuf = null, toastTimer = null, pendingConfirm = null;
+
+function setView(v) {
+  ui.view = VIEWS.includes(v) ? v : 'ozet';
+  if (location.hash !== '#' + ui.view) { try { history.replaceState(null, '', '#' + ui.view); } catch (e) { /* ignore */ } }
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  calc();
+  const b = periodBounds();
+  if (!ui.P) ui.P = pKey(today());
+  if (ui.P < b.lo) ui.P = b.lo;
+  if (ui.P > b.hi) ui.P = b.hi;
+  const showPer = ['ozet', 'kayitlar', 'analiz'].includes(ui.view);
+  $('#per').style.visibility = showPer ? 'visible' : 'hidden';
+  $('#pName').textContent = pName(ui.P) + ' dönemi';
+  $('#pSpan').textContent = pSpan(ui.P);
+  $('#pPrev').disabled = ui.P <= b.lo;
+  $('#pNext').disabled = ui.P >= b.hi;
+  $$('.tab[data-v]').forEach(t => t.setAttribute('aria-current', t.dataset.v === ui.view ? 'page' : 'false'));
+  const html = {ozet: vOzet, kayitlar: vKayitlar, analiz: vAnaliz, borc: vBorc, gezi: vGezi, ayarlar: vAyarlar}[ui.view]();
+  renderVer++;
+  $('#view').innerHTML = html;
+  mountCharts();
+}
+
+/* ================= shared view parts ================= */
+function banner() {
+  let h = '';
+  if (!storageOK) h += `<div class="note warn"><span>Bu tarayıcıda depolama kapalı. Eklediğin kayıtlar sayfa kapanınca silinir.</span></div>`;
+  if (PREVIEW && state.meta.sample) h += `<div class="note"><span>Önizleme örnek verilerle açıldı. Kendi planını görmek için Ayarlar'dan başlangıç dosyanı yükleyebilirsin.</span><button class="link" data-act="go" data-v="ayarlar">Ayarlar</button></div>`;
+  if (!PREVIEW && !state.conn.url) h += `<div class="note warn"><span>Google E-Tablo bağlantısı yok. Kayıtlar şimdilik sadece bu cihazda.</span><button class="link" data-act="go" data-v="ayarlar">Bağlan</button></div>`;
+  if (!PREVIEW && state.conn.url && state.conn.lastError) h += `<div class="note warn"><span>${esc(state.conn.lastError)} Bekleyen kayıt: ${pendingCount()}.</span><button class="link" data-act="sync">Tekrar dene</button></div>`;
+  const at = tripOf(S().activeTrip);
+  if (at) h += `<div class="note trip"><span>Gezi modu açık: <b>${esc(at.name)}</b>. Yeni harcamalar bu geziye ${esc(at.currency || '')} olarak yazılır.</span><button class="link" data-act="trip-mode" data-v="">Kapat</button></div>`;
+  return h;
+}
+const ANN = {normal: 'NORMAL', caution: 'CAUTION', warning: 'WARNING'};
+const ann = s => s ? `<span class="ann ${s}">${ANN[s]}</span>` : '';
+function statusLabel(st, tp) {
+  if (!tp.B) return 'Bütçe belirlenmedi';
+  if (tp.isFuture) return st.living > tp.B ? 'Taksitler bütçeyi aşıyor' : 'Dönem henüz başlamadı';
+  if (tp.isPast) return st.living > tp.B ? 'Bütçe aşılarak kapandı' : 'Bütçe içinde kapandı';
+  return tp.status === 'warning' ? 'Bütçe aşıldı' : tp.status === 'caution' ? 'Tempo yüksek' : 'Plan dahilinde';
+}
+function catRow(P, id, spent, maxSpent) {
+  const lim = limitOf(P, id);
+  let w, cls = '', left, right;
+  if (lim === null) { w = maxSpent ? spent / maxSpent : 0; left = ''; right = `<small>limit yok</small>`; }
+  else if (lim === 0) { w = spent > 0 ? 1 : 0; cls = spent > 0 ? 'warning' : ''; left = spent > 0 ? '<span class="st-warning">plan dışı</span>' : '%0'; right = `<small>/ ${moneyR(0)}</small>`; }
+  else { const u = spent / lim; w = Math.min(1, u); cls = u > 1.0001 ? 'warning' : (u > .85 && id !== 'kira') ? 'caution' : ''; left = `<span class="${cls ? 'st-' + cls : ''}">${pct(u)}</span>`; right = `<small>/ ${moneyR(lim)}</small>`; }
+  return `<div class="row"><span class="ic">${icon(id)}</span><span class="nm">${esc(catName(id))}</span><span class="val">${moneyR(spent)} ${right}</span>
+    <span class="bar"><i class="${cls}" style="width:${(w * 100).toFixed(2)}%"></i></span><span class="meta"><span>${left}</span></span></div>`;
+}
+const txTitle = t => t.note || (t.kind === 'payment' ? 'Borç ödemesi' : catName(t.cat));
+const tripTag = t => { const tr = t.trip && tripOf(t.trip); return tr ? `<span class="tag">${esc(tr.name)}</span>` : ''; };
+function txRow(item) {
+  const t = item.t;
+  if (item.virt) {
+    return `<button class="tx virt" data-act="edit" data-id="${esc(t.id)}"><span class="ic">${icon('taksit')}</span>
+      <span><span class="t1">${esc(txTitle(t))}</span><span class="t2">Taksit ${item.k}/${item.n}, alındığı tarih ${esc(fDay(t.date))}</span></span>
+      <span class="am">−${money(item.a)}</span></button>`;
+  }
+  if (t.kind === 'income') {
+    return `<button class="tx inc" data-act="edit" data-id="${esc(t.id)}"><span class="ic">${icon(t.cat)}</span>
+      <span><span class="t1">${esc(txTitle(t))}</span><span class="t2">${esc(catShort(t.cat))}, ${esc(mShort(t.method))}</span></span>
+      <span class="am">${money(t.amount, {plus: true})}</span></button>`;
+  }
+  if (t.kind === 'payment') {
+    const d = state.debts.find(x => x.id === t.target);
+    return `<button class="tx pay" data-act="edit" data-id="${esc(t.id)}"><span class="ic">${icon('odeme')}</span>
+      <span><span class="t1">${esc(txTitle(t))}</span><span class="t2">${esc(d ? d.name : 'Borç')}, ${esc(mShort(t.method))}${item.showDate ? ', ' + esc(fDay(t.date)) : ''}</span></span>
+      <span class="am">${money(t.amount)}<small>gidere dahil değil</small></span></button>`;
+  }
+  const n = Math.max(1, t.inst | 0);
+  const fx = t.currency && t.currency !== 'TRY' ? `, ${curSym(t.currency)}${NFR.format(t.fxAmount)}` : '';
+  const cn = t.note ? catShort(t.cat) + ', ' : '';
+  const sub = n > 1 ? `Taksit 1/${n}, ${esc(cn)}${esc(mShort(t.method))}` : `${esc(cn)}${esc(mShort(t.method))}${esc(fx)}`;
+  const am = n > 1 ? `−${money(splitAmt(t.amount, n)[0])}<small>${money(t.amount)} toplam</small>` : `−${money(t.amount)}`;
+  return `<button class="tx" data-act="edit" data-id="${esc(t.id)}"><span class="ic">${icon(t.cat)}</span>
+    <span><span class="t1">${esc(txTitle(t))}</span><span class="t2">${tripTag(t)}${sub}</span></span><span class="am">${am}</span></button>`;
+}
+function periodItems(P) {
+  const real = live(state.txs).filter(t => /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') && pKey(t.date) === P).map(t => ({t, virt: false, k: 1, n: Math.max(1, t.inst | 0), a: t.amount}));
+  const virt = C.ent.filter(e => e.p === P && e.k > 1).map(e => ({t: e.t, virt: true, k: e.k, n: e.n, a: e.a}));
+  const byDate = (a, b) => b.t.date.localeCompare(a.t.date) || (b.t.createdAt || 0) - (a.t.createdAt || 0);
+  return {real: real.sort(byDate), virt: virt.sort((a, b) => b.a - a.a)};
+}
+function table(head, rows, opts = {}) {
+  const body = rows.map(r => Array.isArray(r) ? `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>` : `<tr class="${esc(r.cls || '')}">${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `<details class="tbl"${opts.open ? ' open' : ''}><summary>${esc(opts.label || 'Tablo olarak gör')}</summary><div class="scroll"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></details>`;
+}
+const emptyCta = msg => `<div class="empty"><p>${esc(msg)}</p><button class="btn pri" data-act="add">Kayıt ekle</button></div>`;
+function planDelta(P) {
+  const pr = planOf(P); if (!pr) return null;
+  const prev = planOf(pAdd(P, -1));
+  if (prev && nz(prev.total) !== null && nz(pr.total) !== null) return +pr.total - +prev.total;
+  if (nz(pr.income) === null || nz(pr.interest) === null) return null;
+  return +pr.interest - (+pr.income - ((+pr.living || 0) + (+pr.rent || 0) + (+pr.trip || 0)));
+}
+function actualDelta(P) {
+  const r = pRange(P), td = today();
+  if (r.start > td) return null;
+  const end = r.end < td ? r.end : td;
+  const inP = C.snaps.some(s => s.date >= r.start && s.date <= end);
+  if (!inP) return null;
+  const a = totalAt(addDays(r.start, -1)), b = totalAt(end);
+  return a === null || b === null ? null : b - a;
+}
+
+/* ================= views ================= */
+function vOzet() {
+  const P = ui.P, st = stats(P), tp = tempo(st), pr = planOf(P);
+  let h = banner();
+  const used = tp.B ? st.living / tp.B : 0;
+  h += `<section class="inst" aria-label="Yaşam bütçesi göstergesi">
+    <div class="cap"><b>Yaşam bütçesi</b><span>kira ve gezi hariç</span></div>
+    <div class="ig"><div class="gauge fig" data-chart="gauge"></div>
+      <div class="dt"><div class="st">${!tp.B ? '<span class="ann off">OFF</span>' : tp.isFuture && tp.status !== 'warning' ? '<span class="ann off">STBY</span>' : ann(tp.status)}<span>${esc(statusLabel(st, tp))}</span></div>
+        <dl><dt>Harcanan</dt><dd>${moneyR(st.living)}</dd>
+        <dt>Bütçe</dt><dd>${tp.B ? moneyR(tp.B) : '—'}</dd>
+        <dt>Kullanılan</dt><dd class="${used > 1 ? 'neg' : ''}">${tp.B ? pct(used) : '—'}</dd>
+        <dt>Geçen süre</dt><dd>${pct(tp.f)}</dd>
+        <dt>Plan, bugün</dt><dd>${tp.B && tp.isCur ? moneyR(tp.B * tp.f) : '—'}</dd></dl></div></div>
+    ${tp.B ? `<div class="legend"><span><i class="k-line" style="background:var(--mark)"></i>Harcanan</span>${tp.isCur ? '<span><i class="k-tri"></i>Plana göre bugün</span>' : ''}<span><i class="k-tick"></i>Bütçe sınırı</span></div>` : noBudgetNote(P)}
+  </section>`;
+  h += eqBlock(P, st);
+  h += cardBlock(P, st);
+  h += rentTripBlocks(P, st);
+  if (st.future || st.carried) {
+    h += `<section class="sec"><h2>${st.future ? `Sonraki dönemlere ${moneyR(st.future)} taksit bağlı` : 'Sonraki dönemlere bağlı taksit yok'}</h2>
+      ${st.carried ? `<p class="sub">Bu döneme önceki dönemlerden ${moneyR(st.carried)} taksit geldi.</p>` : ''}
+      ${st.future ? `<div class="fig" data-chart="future" style="height:180px;margin-top:10px"></div>` : ''}</section>`;
+  }
+  const rows = LIVING.map(id => ({id, v: catAmt(st, id), lim: limitOf(P, id)})).filter(x => x.v > 0 || (x.lim || 0) > 0).sort((a, b) => b.v - a.v || (b.lim || 0) - (a.lim || 0));
+  const over = rows.filter(x => x.lim !== null && x.v > x.lim);
+  const maxV = Math.max(1, ...rows.map(x => x.v));
+  h += `<section class="sec"><h2>${over.length ? `${over.length} kalemde limit aşıldı` : rows.some(x => x.v > 0) ? 'Kalemler limit içinde' : 'Bu dönem henüz harcama yok'}</h2>
+    <div class="rows">${rows.slice(0, 6).map(x => catRow(P, x.id, x.v, maxV)).join('')}</div>
+    ${rows.length > 6 ? `<button class="link" data-act="go" data-v="analiz">Tüm kategoriler</button>` : ''}</section>`;
+  const items = periodItems(P).real.slice(0, 5);
+  h += `<section class="sec"><h2>Son kayıtlar</h2>${items.length ? items.map(txRow).join('') + `<button class="link" data-act="go" data-v="kayitlar">Tüm kayıtları gör</button>` : emptyCta('Bu dönemde kayıt yok.')}</section>`;
+  return h;
+}
+function noBudgetNote(P) {
+  const first = live(state.plan).map(p => p.id).filter(id => id > P).sort()[0];
+  if (first) return `<p class="sub" style="margin:8px 4px 0">Bu dönem için plan yok. Planın ${esc(pName(first))} döneminde başlıyor. <button class="link" data-act="goP" data-v="${esc(first)}">O döneme git</button></p>`;
+  return `<p class="sub" style="margin:8px 4px 0">Bu dönem için bütçe yok. <button class="link" data-act="go" data-v="ayarlar">Bütçe belirle</button></p>`;
+}
+function eqBlock(P, st) {
+  const pr = planOf(P);
+  const ad = actualDelta(P), ai = interestIn(P);
+  if (!pr && !st.income && !st.total) return '';
+  const pSpend = pr ? (+pr.living || 0) + (+pr.rent || 0) + (+pr.trip || 0) : null;
+  const pd_ = planDelta(P);
+  const cell = (v, o = {}) => v === null || v === undefined ? '—' : (o.delta ? `<span class="${v > 0 ? 'up' : 'dn'}">${moneyR(v, {plus: true})}</span>` : moneyR(v));
+  const head = pd_ === null ? 'Bu dönem gelir ve harcama' : Math.round(pd_) === 0 ? 'Planda borç bu dönem değişmiyor' : `Planda borç bu dönem ${moneyR(Math.abs(pd_))} ${pd_ > 0 ? 'artıyor' : 'azalıyor'}`;
+  return `<section class="sec"><h2>${esc(head)}</h2>
+    <table class="pa"><thead><tr><th></th>${pr ? '<th>Plan</th>' : ''}<th>Gerçek</th></tr></thead><tbody>
+      <tr><td>Gelir</td>${pr ? `<td>${cell(nz(pr.income))}</td>` : ''}<td>${st.income ? cell(st.income) : '—'}</td></tr>
+      <tr><td>Harcama</td>${pr ? `<td>${cell(pSpend)}</td>` : ''}<td>${cell(st.total)}</td></tr>
+      <tr class="hl"><td>Kalan</td>${pr ? `<td>${cell(nz(pr.income) === null ? null : +pr.income - pSpend)}</td>` : ''}<td>${st.income ? cell(st.income - st.total) : '—'}</td></tr>
+      <tr><td>Faiz</td>${pr ? `<td>${cell(nz(pr.interest))}</td>` : ''}<td>${cell(ai)}</td></tr>
+      <tr class="hl"><td>Borç değişimi</td>${pr ? `<td>${cell(pd_, {delta: true})}</td>` : ''}<td>${cell(ad, {delta: true})}</td></tr>
+    </tbody></table>
+    <p class="sub" style="margin-top:8px">${pr && nz(pr.total) === 0 ? (pd_ < 0 ? 'Planda borç bu dönem bitiyor. Borcu kapattıktan sonra artan para sende kalır.' : 'Planda borç bu dönemden önce bitmiş oluyor.') : 'Gelirden harcamalar çıkınca kalan para borca gider. Kalan, faizden fazlaysa borç azalır.'}</p></section>`;
+}
+function cardBlock(P, st) {
+  const cd = cardDebt(); const cm = S().methods.find(m => m.kind === 'credit');
+  if (!cd || !cm) return '';
+  const pr = planOf(P), r = pRange(P), td = today();
+  const cut = r.start, due = dueIn(cut);
+  const snap = C.snaps.filter(s => s.debtId === cd.id && Math.abs(dayDiff(cut, s.date)) <= 2).pop();
+  const stmt = snap ? +snap.balance : (pr ? nz(pr.statement) : null);
+  const minP = snap ? round2(+snap.balance * (S().minPct || 40) / 100) : (pr ? nz(pr.minPay) : null);
+  const paid = sum(C.pay.filter(x => x.p === P && x.t.target === cd.id), x => x.t.amount);
+  const tracked = C.pay.some(x => x.t.target === cd.id && x.t.date <= due) || live(state.txs).some(t => t.date <= cut);
+  let status = '';
+  if (minP !== null && tracked) status = paid >= minP - 1 ? '<span class="ok">Asgari ödendi</span>' : td > due ? '<span class="bad">Son ödeme günü geçti, ödeme kaydı yok</span>' : td >= cut ? `<span class="warn">Son ödemeye ${dayDiff(td, due)} gün</span>` : '';
+  const c = st.card[cm.id] || {total: 0, pesin: 0, inst: 0};
+  const nextCut = pRange(pAdd(P, 1)).start;
+  if (stmt === null && !c.total && !paid) return '';
+  return `<section class="sec"><h2>${esc(cd.name)}</h2>
+    <div class="blk"><h3><span>Ödenecek ekstre, kesim ${esc(fDate(cut))}</span></h3>
+      <dl class="kv"><dt>Ekstre ${snap ? '' : '(plan)'}</dt><dd>${stmt === null ? '—' : moneyR(stmt)}</dd>
+      <dt>Asgari (%${S().minPct || 40}) ${snap ? '' : '(plan)'}</dt><dd>${minP === null ? '—' : moneyR(minP)}</dd>
+      <dt>Son ödeme</dt><dd>${esc(fDate(due))}</dd>
+      ${tracked || paid ? `<dt>Bu dönem ödenen</dt><dd>${moneyR(paid)}</dd>` : ''}</dl>
+      ${status ? `<p class="sub" style="margin-top:8px">${status}</p>` : ''}
+      ${!snap && td >= cut ? `<p class="sub" style="margin-top:4px">Ekstre gelince gerçek tutarı Borç sekmesinden gir.</p>` : ''}</div>
+    <div class="blk"><h3><span>Bu dönem karta yüklenen</span></h3>
+      <dl class="kv"><dt>Toplam</dt><dd>${moneyR(c.total)}</dd><dt>Peşin</dt><dd>${moneyR(c.pesin)}</dd><dt>Taksitler</dt><dd>${moneyR(c.inst)}</dd></dl>
+      <p class="sub" style="margin-top:8px">${esc(fDate(nextCut))} ekstresine girecek.</p></div></section>`;
+}
+function rentTripBlocks(P, st) {
+  const pr = planOf(P);
+  let h = '';
+  const rentPlan = pr ? +pr.rent || 0 : 0;
+  if (rentPlan || st.rent) {
+    const [cls, lab] = !rentPlan ? ['bad', 'Plan dışı'] : st.rent > rentPlan + 1 ? ['bad', 'Planın üstünde'] : st.rent >= rentPlan - 1 ? ['ok', 'Ödendi'] : st.rent > 0 ? ['warn', 'Kısmen ödendi'] : ['warn', 'Bekliyor'];
+    h += `<div class="blk"><h3><span>Kira</span><span class="${cls}" style="font-size:13px">${lab}</span></h3>
+      <dl class="kv"><dt>Ödenen</dt><dd>${moneyR(st.rent)}</dd><dt>Plan</dt><dd>${moneyR(rentPlan)}</dd></dl></div>`;
+  }
+  const r = pRange(P);
+  const groups = (S().tripGroups || []).filter(g => {
+    const trips = live(state.trips).filter(t => t.group === g.id);
+    if (!trips.length) return false;
+    const activeHere = P === pKey(today()) && trips.some(t => t.id === S().activeTrip);
+    const inPeriod = trips.some(t => t.start && t.start <= r.end && (t.end || t.start) >= r.start);
+    const spentHere = C.ent.some(e => e.p === P && e.t.trip && trips.some(t => t.id === e.t.trip));
+    return activeHere || inPeriod || spentHere || (g.periods || []).includes(P);
+  });
+  const hasRent = !!h;
+  let g2 = '';
+  for (const g of groups) g2 += envBlock(g, true);
+  const oneoffPlan = pr ? +pr.trip || 0 : 0;
+  if (!groups.length && (oneoffPlan || st.oneoff || st.trip)) {
+    g2 += `<div class="blk"><h3><span>Gezi ve tek seferlik</span></h3><dl class="kv"><dt>Harcanan</dt><dd>${moneyR(st.oneoff + st.trip)}</dd><dt>Plan</dt><dd>${moneyR(oneoffPlan)}</dd></dl></div>`;
+  } else if (groups.length && st.oneoff) {
+    g2 += `<div class="blk"><h3><span>Tek seferlik harcamalar</span></h3><dl class="kv"><dt>Bu dönem, gezi dışı</dt><dd>${moneyR(st.oneoff)}</dd></dl><p class="sub" style="margin-top:6px">Planda gezi ile aynı kalemden çıkıyor.</p></div>`;
+  }
+  if (!h && !g2) return '';
+  const title = hasRent && g2 ? 'Kira ve gezi' : g2 ? 'Gezi' : '';
+  return `<section class="sec">${title ? `<h2>${title}</h2>` : ''}${h}${g2}</section>`;
+}
+function envBlock(g, withLink) {
+  const gs = groupSpend(g.id);
+  const max = Math.max(+g.max || 0, +g.budget || 0, gs.total, 1);
+  const u = g.budget ? gs.total / g.budget : 0;
+  const cls = g.max && gs.total > g.max ? 'warning' : g.budget && gs.total > g.budget ? 'caution' : '';
+  const trips = live(state.trips).filter(t => t.group === g.id);
+  return `<div class="blk"><h3><span>${esc(g.name)}</span>${withLink ? '<button class="link" data-act="go" data-v="gezi">Gezi detayı</button>' : ''}</h3>
+    <dl class="kv"><dt>Harcanan</dt><dd>${moneyR(gs.total)}</dd><dt>Bütçe</dt><dd>${moneyR(+g.budget || 0)}</dd><dt>Kullanılan</dt><dd class="${cls === 'warning' ? 'bad' : cls === 'caution' ? 'warn' : ''}">${g.budget ? pct(u) : '—'}</dd></dl>
+    <div class="env" aria-hidden="true"><i class="${cls}" style="width:${Math.min(100, gs.total / max * 100).toFixed(2)}%"></i>${g.budget ? `<b class="bud" style="left:${(g.budget / max * 100).toFixed(2)}%"></b>` : ''}${g.max ? `<b class="max" style="left:${(Math.min(g.max / max, 1) * 100).toFixed(2)}%"></b>` : ''}</div>
+    <div class="envl"><span>Bütçe çizgisi ${moneyR(+g.budget || 0)}</span><span>Üst sınır ${moneyR(+g.max || 0)}</span></div>
+    ${trips.length ? `<dl class="kv" style="margin-top:10px">${trips.map(t => `<dt>${esc(t.name)}</dt><dd>${moneyR(gs.by[t.id] || 0)}</dd>`).join('')}</dl>` : ''}</div>`;
+}
+
+function vKayitlar() {
+  const st = stats(ui.P), f = ui.filter;
+  let h = banner();
+  h += `<div class="sumline"><div><div class="k">Gelir</div><div class="v">${st.income ? moneyR(st.income) : '—'}</div></div><div><div class="k">Harcama</div><div class="v">${moneyR(st.total)}</div></div><div><div class="k">Kalan</div><div class="v">${st.income ? moneyR(st.income - st.total) : '—'}</div></div></div>`;
+  h += `<div class="filters"><div class="chips" role="group" aria-label="Kayıt türü">${[['all', 'Tümü'], ['expense', 'Giderler'], ['income', 'Gelirler'], ['inst', 'Taksitler'], ['payment', 'Ödemeler'], ['trip', 'Gezi']].map(([v, l]) => `<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${f === v}">${l}</button>`).join('')}</div>
+    <div><label class="vh" for="q">Kayıtlarda ara</label><input class="inp" id="q" type="search" placeholder="Not, kategori ya da kartla ara" value="${esc(ui.q)}" autocomplete="off"></div></div>`;
+  return h + `<div id="txlist">${txList()}</div>`;
+}
+function txList() {
+  const {real, virt} = periodItems(ui.P);
+  const q = lower(ui.q.trim()), f = ui.filter;
+  const match = it => !q || [txTitle(it.t), catName(it.t.cat), method(it.t.method).name, it.t.note, (tripOf(it.t.trip) || {}).name].some(s => lower(s).includes(q));
+  const keep = it => match(it) && (f === 'all' || (f === 'expense' && it.t.kind === 'expense') || (f === 'income' && it.t.kind === 'income') || (f === 'payment' && it.t.kind === 'payment') || (f === 'inst' && it.t.kind === 'expense' && it.n > 1) || (f === 'trip' && !!it.t.trip));
+  const R = real.filter(keep), V = ['all', 'expense', 'inst', 'trip'].includes(f) ? virt.filter(keep) : [];
+  if (!R.length && !V.length) return real.length || virt.length ? `<div class="empty"><p>Bu filtreyle eşleşen kayıt yok.</p></div>` : emptyCta('Bu dönemde kayıt yok.');
+  let h = '';
+  if (V.length) h += `<div class="grp"><h3>Önceki dönemlerden gelen taksitler, ${moneyR(sum(V, x => x.a))}</h3>${V.map(txRow).join('')}</div>`;
+  const groups = [];
+  for (const it of R) { const g = groups[groups.length - 1]; if (g && g.d === it.t.date) g.items.push(it); else groups.push({d: it.t.date, items: [it]}); }
+  const td = today(), yd = addDays(td, -1);
+  for (const g of groups) h += `<div class="grp"><h3>${g.d === td ? 'Bugün' : g.d === yd ? 'Dün' : esc(fDayLong(g.d))}</h3>${g.items.map(txRow).join('')}</div>`;
+  return h;
+}
+
+function vAnaliz() {
+  const P = ui.P, st = stats(P), tp = tempo(st), r = st.r;
+  let h = banner();
+  const tTitle = tp.isFuture ? 'Bu dönem henüz başlamadı' : !tp.B ? `Yaşam harcaması ${moneyR(st.living)}` : `Yaşam harcaması: süre ${pct(tp.f)}, bütçe ${pct(st.living / tp.B)}`;
+  h += `<section class="cc"><h2>${esc(tTitle)}</h2>
+    <div class="legend left"><span><i class="k-line" style="background:var(--mark)"></i>Gerçekleşen</span>${tp.B ? '<span><i class="k-line" style="background:var(--plan)"></i>Plan</span>' : ''}</div>
+    <div class="fig" data-chart="tempo" style="height:230px"></div>
+    <p class="sub">Kira ve gezi hariç. Önceki dönemlerden gelen taksitler dönemin ilk gününe yazılır.</p>
+    ${table(['Gün', 'Birikimli', 'Plan'], cumRows(st, tp))}</section>`;
+  const dmax = Math.max(0, ...st.daily), di = st.daily.indexOf(dmax);
+  const dayRows = [];
+  st.daily.forEach((v, i) => {
+    if (v <= 0) return;
+    dayRows.push({cls: 'day', cells: [fDayLong(addDays(r.start, i)), money(v)]});
+    for (const e of st.dailyItems[i]) dayRows.push({cls: 'it', cells: [`${txTitle(e.t)}${e.n > 1 ? ` (taksit 1/${e.n})` : ''}`, money(e.a)]});
+  });
+  h += `<section class="cc"><h2>${dmax > 0 ? `En yoğun gün ${esc(fDayLong(addDays(r.start, di)))}, ${moneyR(dmax)}` : 'Bu dönem günlük harcama yok'}</h2>
+    <div class="fig" data-chart="daily" style="height:200px"></div><p class="sub">Tüm harcamalar. Önceki dönemlerden gelen taksitler hariç.</p>
+    ${dayRows.length ? table(['Gün ve harcamalar', 'Tutar'], dayRows) : ''}</section>`;
+  const cats = CATS.map(c => ({id: c.id, v: catAmt(st, c.id), lim: limitOf(P, c.id)})).filter(x => x.v > 0 || (x.lim || 0) > 0).sort((a, b) => b.v - a.v || (b.lim || 0) - (a.lim || 0));
+  const over = cats.filter(x => x.lim !== null && x.v > x.lim);
+  const maxV = Math.max(1, ...cats.map(x => x.v));
+  h += `<section class="cc"><h2>${over.length ? `${over.length} kalemde limit aşıldı` : cats.length ? 'Tüm kalemler limit içinde' : 'Kategori verisi yok'}</h2>
+    <div class="rows">${cats.map(x => catRow(P, x.id, x.v, maxV)).join('')}</div>
+    <p class="sub" style="margin-top:10px">Yüzde, kalemin limitinin ne kadarının kullanıldığını gösterir.</p>
+    ${cats.length ? table(['Kategori', 'Harcanan', 'Limit', 'Kullanım', 'Toplamdaki pay'], cats.map(x => [catName(x.id), moneyR(x.v), x.lim === null ? '—' : moneyR(x.lim), x.lim ? pct(x.v / x.lim) : x.lim === 0 && x.v > 0 ? 'plan dışı' : '—', st.total ? pct(x.v / st.total) : '—'])) : ''}</section>`;
+  const ps = [-5, -4, -3, -2, -1, 0].map(i => pAdd(P, i));
+  const trend = ps.map(p => { const s = stats(p); return {p, inc: s.income, exp: s.total}; });
+  h += `<section class="cc"><h2>Son 6 dönemde ortalama harcama ${moneyR(sum(trend, x => x.exp) / trend.length)}</h2>
+    <div class="legend left"><span><i class="k-sq" style="background:var(--quiet)"></i>Gelir</span><span><i class="k-sq" style="background:var(--mark)"></i>Harcama</span></div>
+    <div class="fig" data-chart="trend" style="height:210px"></div>
+    ${table(['Dönem', 'Gelir', 'Harcama', 'Kalan'], trend.map(x => [pName(x.p), moneyR(x.inc), moneyR(x.exp), moneyR(x.inc - x.exp)]))}</section>`;
+  const futRows = [];
+  Object.keys(st.fut).sort().forEach(p => { futRows.push({cls: 'day', cells: [pName(p) + ' dönemi', money(st.fut[p])]}); for (const e of st.futItems[p]) futRows.push({cls: 'it', cells: [`${txTitle(e.t)} ${e.k}/${e.n}`, money(e.a)]}); });
+  h += `<section class="cc"><h2>${st.future ? `Sonraki dönemlere ${moneyR(st.future)} taksit bağlı` : 'Sonraki dönemlere bağlı taksit yok'}</h2>
+    ${st.future ? `<div class="fig" data-chart="future" style="height:190px"></div>${table(['Dönem ve taksitler', 'Tutar'], futRows)}` : '<p class="sub">Taksitli bir alışveriş eklediğinde sonraki dönemlere düşen tutarlar burada görünür.</p>'}</section>`;
+  h += planTable(P);
+  return h;
+}
+function cumRows(st, tp) {
+  const out = []; let acc = st.carriedLiving; const n = st.r.days;
+  const last = tp.isCur ? tp.elapsed - 1 : tp.isFuture ? -1 : n - 1;
+  const livingDaily = Array(n).fill(0);
+  for (const e of st.E) if (e.k === 1 && e.b === 'living') { const i = dayDiff(st.r.start, e.t.date); if (i >= 0 && i < n) livingDaily[i] += e.a; }
+  for (let i = 0; i <= last; i++) { acc += livingDaily[i]; out.push([fDay(addDays(st.r.start, i)), moneyR(acc), tp.B ? moneyR(tp.B * (i + 1) / n) : '—']); }
+  return out;
+}
+function planTable(P) {
+  const plans = live(state.plan).sort((a, b) => a.id.localeCompare(b.id));
+  if (!plans.length) return '';
+  const cur = pKey(today());
+  const row = pr => {
+    const p = pr.id, s = stats(p), past = p <= cur;
+    const pSpend = (+pr.living || 0) + (+pr.rent || 0) + (+pr.trip || 0);
+    const endDate = p < cur ? pRange(p).end : today();
+    const debt = past ? totalAt(endDate) : null;
+    const cell = (pl, ac) => `<td><small>${pl === null ? '—' : moneyC(pl)}</small><b>${ac === null ? '—' : moneyC(ac)}</b></td>`;
+    return `<tr${p === P ? ' class="hl"' : ''}><td>${esc(pShort(p))}</td>${cell(pSpend, past ? s.total : null)}${cell(nz(pr.income), past ? s.income : null)}${cell(nz(pr.total), debt)}</tr>`;
+  };
+  const head = '<thead><tr><th>Dönem</th><th>Harcama</th><th>Gelir</th><th>Toplam borç</th></tr></thead>';
+  const i0 = Math.max(0, plans.findIndex(x => x.id >= pAdd(cur, -1)));
+  const first = plans.slice(i0, i0 + 6), rest = plans.filter(x => !first.includes(x));
+  return `<section class="cc"><h2>Plan ve gerçekleşen</h2><p class="sub" style="margin-bottom:8px">Her hücrede üstte plan, altta gerçekleşen.</p>
+    <table class="pa">${head}<tbody>${first.map(row).join('')}</tbody></table>
+    ${rest.length ? `<details class="tbl"><summary>Tüm planı gör</summary><table class="pa">${head}<tbody>${rest.map(row).join('')}</tbody></table></details>` : ''}</section>`;
+}
+
+function vBorc() {
+  const debts = debtsSorted(), td = today(), cur = pKey(td);
+  const total = totalAt(td);
+  const prevEnd = addDays(pRange(cur).start, -1);
+  const prevTotal = totalAt(prevEnd);
+  const pr = planOf(cur);
+  let h = banner();
+  h += `<section class="inst" aria-label="Toplam borç"><div class="cap"><b>Toplam borç</b><span>${pr && nz(pr.total) !== null ? 'dönem sonu planı ' + moneyR(pr.total) : ''}</span></div>
+    <p style="font:700 clamp(30px,9vw,40px)/1.1 var(--instr);margin:6px 4px 4px">${total === null ? '—' : moneyR(total)}</p>
+    <p class="sub" style="margin:0 4px">${total === null ? 'Henüz bakiye girilmedi. Bakiye girdiğinde grafik oluşur.' : prevTotal !== null ? `Önceki dönem sonuna göre ${total - prevTotal <= 0 ? moneyR(prevTotal - total) + ' azaldı.' : moneyR(total - prevTotal) + ' arttı.'}` : ''}</p>
+    ${C.snaps.length ? `<div class="legend left" style="margin:12px 4px 4px"><span><i class="k-line" style="background:var(--mark)"></i>Gerçekleşen</span>${state.plan.some(p => !p.deleted) ? '<span><i class="k-line" style="background:var(--plan)"></i>Plan</span>' : ''}</div><div class="fig" data-chart="debt" style="height:210px"></div>` : ''}</section>`;
+  if (pr && nz(pr.interest) !== null) {
+    const by = pr.interestBy || {};
+    const ai = interestIn(cur);
+    h += `<section class="sec"><h2>Bu dönem planlanan faiz ${moneyR(pr.interest)}</h2><dl class="kv">${debts.filter(d => nz(by[d.id])).map(d => `<dt>${esc(d.name)}</dt><dd>${moneyR(by[d.id])}</dd>`).join('')}<dt>Girilen gerçek faiz</dt><dd>${ai === null ? '—' : moneyR(ai)}</dd></dl></section>`;
+  }
+  h += `<section class="sec"><h2>Borçlar</h2>`;
+  for (const d of debts) {
+    const l = balAt(d.id, td);
+    const tgt = pr && pr.targets ? nz(pr.targets[d.id]) : null;
+    const bal = l ? +l.balance : null;
+    const room = d.limit && bal !== null ? d.limit - bal : null;
+    h += `<div class="debt"><div class="debt-h"><span class="n">${esc(d.name)}</span><span class="b">${bal === null ? '—' : moneyR(bal)}</span>
+      <span class="sub">${l ? `Son güncelleme ${esc(fDate(l.date))}` : 'Bakiye girilmedi'}</span><span class="sub">${tgt !== null ? `Plan, dönem sonu ${moneyR(tgt)}` : ''}</span></div>
+      ${room !== null ? `<p class="sub">Kullanılabilir limit ${moneyR(room)}${S().kmhMin && room < +S().kmhMin ? ` <span class="warn">(planındaki ${moneyR(+S().kmhMin)} boşluğun altında)</span>` : ''}</p>` : ''}
+      <div class="btns"><button class="btn" data-act="snap" data-id="${esc(d.id)}">Bakiye güncelle</button><button class="btn" data-act="debt-edit" data-id="${esc(d.id)}">Düzenle</button></div></div>`;
+  }
+  h += `<div class="btns" style="margin-top:14px"><button class="btn" data-act="debt-edit">Borç ekle</button><button class="btn" data-act="add" data-kind="payment">Ödeme gir</button></div></section>`;
+  const pays = live(state.txs).filter(t => t.kind === 'payment').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  h += `<section class="sec"><h2>Son ödemeler</h2>${pays.length ? pays.map(t => txRow({t, virt: false, showDate: true})).join('') : '<p class="sub">Karta ya da krediye yaptığın ödemeleri "Ödeme gir" ile kaydet. Bunlar gider sayılmaz.</p>'}</section>`;
+  return h;
+}
+
+function vGezi() {
+  const groups = S().tripGroups || [];
+  const trips = live(state.trips);
+  let h = banner();
+  h += `<h2 style="font-size:22px;margin:4px 0 14px">Gezi</h2>`;
+  h += `<div class="box"><h3>Gezi modu</h3><p class="sub">Açıkken girdiğin her harcama seçtiğin geziye ve onun para birimine yazılır.</p>
+    <div class="chips"><button class="chip" data-act="trip-mode" data-v="" aria-pressed="${!S().activeTrip}">Kapalı</button>${trips.map(t => `<button class="chip" data-act="trip-mode" data-v="${esc(t.id)}" aria-pressed="${S().activeTrip === t.id}">${esc(t.name)}</button>`).join('')}</div></div>`;
+  for (const g of groups) {
+    const gt = trips.filter(t => t.group === g.id);
+    if (!gt.length) continue;
+    h += `<section class="sec">${envBlock(g, false)}`;
+    const gs = groupSpend(g.id);
+    for (const t of gt) {
+      const txs = live(state.txs).filter(x => x.kind === 'expense' && x.trip === t.id);
+      const byCat = {}; for (const x of txs) byCat[x.cat] = (byCat[x.cat] || 0) + x.amount;
+      const fx = sum(txs.filter(x => x.currency === t.currency), x => x.fxAmount);
+      const days = t.start ? Math.max(1, dayDiff(t.start, (t.end && t.end < today()) ? t.end : today()) + 1) : null;
+      const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      h += `<div class="blk" style="margin-top:10px"><h3><span>${esc(t.name)}</span><button class="link" data-act="trip-edit" data-id="${esc(t.id)}">Düzenle</button></h3>
+        <dl class="kv"><dt>Toplam</dt><dd>${moneyR(gs.by[t.id] || 0)}</dd>${t.currency && t.currency !== 'TRY' && fx ? `<dt>${esc(t.currency)} olarak</dt><dd>${esc(curSym(t.currency))}${NF0.format(fx)}</dd>` : ''}${t.start ? `<dt>Tarihler</dt><dd>${esc(fDay(t.start))}${t.end ? ' – ' + esc(fDay(t.end)) : ''}</dd>` : ''}${days && txs.length && t.start <= today() ? `<dt>Günlük ortalama</dt><dd>${moneyR((gs.by[t.id] || 0) / days)}</dd>` : ''}</dl>
+        ${cats.length ? `<div class="rows" style="margin-top:12px">${cats.map(([id, v]) => `<div class="row"><span class="ic">${icon(id)}</span><span class="nm">${esc(catName(id))}</span><span class="val">${moneyR(v)}</span><span class="bar"><i style="width:${(v / cats[0][1] * 100).toFixed(2)}%"></i></span></div>`).join('')}</div>` : '<p class="sub" style="margin-top:8px">Bu gezi için henüz harcama yok.</p>'}</div>`;
+    }
+    if (g.notes && g.notes.length) h += `<div class="blk" style="margin-top:10px"><h3><span>Gezi kuralların</span></h3>${g.notes.map(n => `<p class="sub" style="font-size:14px;margin-top:6px">${esc(n)}</p>`).join('')}</div>`;
+    h += `<div class="btns" style="margin-top:12px"><button class="btn" data-act="group-edit" data-id="${esc(g.id)}">Bütçeyi düzenle</button></div></section>`;
+  }
+  h += `<div class="btns" style="margin-top:18px"><button class="btn" data-act="trip-edit">Gezi ekle</button></div>`;
+  if (!trips.length) h += `<p class="sub" style="margin-top:10px">Henüz gezi yok. Gezi ekleyebilir ya da başlangıç dosyanı yükleyebilirsin.</p>`;
+  return h;
+}
+
+function vAyarlar() {
+  const s = S();
+  let h = `<h2 style="font-size:22px;margin:4px 0 16px">Ayarlar</h2><div class="set">`;
+  if (PREVIEW) h += `<div class="box"><h3>Google E-Tablo bağlantısı</h3><p class="sub">Önizlemede bağlantı yok; kayıtlar sadece bu tarayıcıda durur. Gerçek sürümde burada tablonun adresini ve gizli anahtarı gireceksin.</p></div>`;
+  else {
+    const pc = pendingCount();
+    const col = state.conn.lastError ? 'var(--caution)' : state.conn.url ? 'var(--good)' : 'var(--ink3)';
+    h += `<div class="box"><h3>Google E-Tablo bağlantısı</h3>
+      <p class="sub"><span class="dot" style="background:${col}"></span>${state.conn.url ? (state.conn.lastError ? esc(state.conn.lastError) : `Bağlı. Son eşitleme ${esc(fTime(state.conn.lastSync))}.`) : 'Bağlı değil.'} Bekleyen kayıt: ${pc}.</p>
+      <div class="fld"><label for="cUrl">Tablonun web uygulaması adresi</label><input class="inp" id="cUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(state.conn.url)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="fld"><label for="cKey">Gizli anahtar</label><input class="inp" id="cKey" placeholder="Kurulumda Apps Script'in verdiği anahtar" value="${esc(state.conn.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="btns"><button class="btn pri" data-act="conn-save">Bağlan ve eşitle</button>${state.conn.url ? '<button class="btn" data-act="sync">Şimdi eşitle</button><button class="btn dng" data-act="conn-off">Bağlantıyı kaldır</button>' : ''}</div></div>`;
+  }
+  h += `<div class="box"><h3>Başlangıç dosyası</h3><p class="sub">Planını, borçlarını ve geçmiş bakiyelerini bir kez yükle. ${PREVIEW ? 'Önizlemede sadece bu tarayıcıda kalır.' : 'Bağlıysan tablona da yazılır.'}</p>
+    <label class="btn" style="display:inline-flex;align-items:center;width:max-content">Dosyayı seç<input type="file" id="startFile" accept=".json,application/json" class="vh"></label></div>`;
+  const plans = live(state.plan).sort((a, b) => a.id.localeCompare(b.id));
+  const opts = [...new Set([pKey(today()), pAdd(pKey(today()), 1), ...plans.map(p => p.id)])].sort();
+  const P = ui.planP && opts.includes(ui.planP) ? ui.planP : (opts.includes(ui.P) ? ui.P : pKey(today()));
+  ui.planP = P;
+  const pr = planOf(P) || {};
+  const L = pr.limits || {};
+  const v = x => x === null || x === undefined || x === '' ? '' : esc(NF0.format(x));
+  const limSum = sum(LIVING, id => L[id]);
+  h += `<div class="box"><h3>Dönem planı</h3><p class="sub">Bütçeyi ve kalem limitlerini dönem dönem değiştirebilirsin. Bir kalem limitini değiştirince yaşam bütçesi limitlerin toplamına göre güncellenir. Borç hedefleri bundan otomatik değişmez.</p>
+    <div class="fld"><label for="plP">Dönem</label><select class="inp" id="plP">${opts.map(o => `<option value="${o}" ${o === P ? 'selected' : ''}>${esc(pName(o))} dönemi (${esc(pSpan(o))})${planOf(o) ? '' : ', plan yok'}</option>`).join('')}</select></div>
+    <div class="lims"><label>Yaşam bütçesi<input class="inp" data-pl="living" inputmode="decimal" value="${v(pr.living)}" placeholder="—"></label>
+      <label>Kira<input class="inp" data-pl="rent" inputmode="decimal" value="${v(pr.rent)}" placeholder="—"></label>
+      <label>Gezi ve tek seferlik<input class="inp" data-pl="trip" inputmode="decimal" value="${v(pr.trip)}" placeholder="—"></label>
+      <label>Gelir (plan)<input class="inp" data-pl="income" inputmode="decimal" value="${v(pr.income)}" placeholder="—"></label></div>
+    <span class="fl" style="margin:4px 0 0">Kalem limitleri${limSum ? `, toplam ${moneyR(limSum)}` : ''}</span>
+    <div class="lims">${LIVING.map(id => `<label>${esc(catName(id))}<input class="inp" data-plim="${id}" inputmode="decimal" value="${v(L[id])}" placeholder="—"></label>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="plFwd"> Sonraki dönemlere de uygula</label>
+    <div class="btns"><button class="btn pri" data-act="plan-save">Planı kaydet</button></div></div>`;
+  h += `<div class="box"><h3>Geziler</h3><p class="sub">Gezi bütçesi, ülke ülke harcamalar ve gezi modu.</p><div class="btns"><button class="btn" data-act="go" data-v="gezi">Geziyi aç</button></div></div>`;
+  h += `<div class="fld"><label for="sBudget">Planı olmayan dönemler için yaşam bütçesi</label><input class="inp" id="sBudget" inputmode="decimal" placeholder="Örn. 30.000" value="${s.budget ? esc(NF0.format(s.budget)) : ''}"></div>`;
+  h += `<label class="chk"><input type="checkbox" id="sRules" ${s.rules ? 'checked' : ''}> Kural hatırlatmaları (taksit, banka kartı, yerel para, gezi bütçesi)</label>`;
+  h += `<div class="lims"><label>Dönem başlangıç günü<input class="inp" id="sStart" type="number" min="1" max="28" inputmode="numeric" value="${s.startDay}"></label><label>Kart son ödeme günü<input class="inp" id="sDue" type="number" min="1" max="28" inputmode="numeric" value="${s.dueDay}"></label><label>Asgari ödeme yüzdesi<input class="inp" id="sMin" type="number" min="1" max="100" inputmode="numeric" value="${s.minPct || 40}"></label></div>`;
+  h += `<div class="fld"><span class="fl">Ödeme yöntemlerinin adları</span><div class="lims">${s.methods.map(m => `<label>${m.kind === 'credit' ? 'Kredi kartı' : m.kind === 'cash' ? 'Nakit' : m.kind === 'transfer' ? 'Havale' : 'Banka kartı'}<input class="inp" data-mname="${esc(m.id)}" value="${esc(m.name)}" maxlength="30"></label>`).join('')}</div></div>`;
+  h += `<div class="box"><h3>Verilerin</h3>
+    <div class="btns"><button class="btn" data-act="export" data-v="csv">Excel için CSV</button><button class="btn" data-act="export" data-v="json">Yedek al</button><button class="btn" data-act="import">Yedekten yükle</button></div>
+    <div class="btns">${PREVIEW ? (state.meta.sample ? '<button class="btn" data-act="rm-sample">Örnek verileri kaldır</button>' : '<button class="btn" data-act="load-sample">Örnek verileri yükle</button>') : ''}<button class="btn dng" data-act="wipe">${PREVIEW ? 'Tüm verileri sil' : 'Bu cihazdaki verileri temizle'}</button></div>
+    ${PREVIEW ? '' : '<p class="sub">Temizlemek tablondaki verilere dokunmaz. Bağlıysan bir sonraki eşitlemede hepsi geri gelir.</p>'}</div>`;
+  h += `<p class="sub">Logbook ${VERSION}${PREVIEW ? ' önizleme' : ''}. Kur internetten alınamazsa ${esc(fDate(FX0.date))} tarihli yaklaşık kurlar kullanılır.</p></div>`;
+  return h;
+}
+
+/* ================= charts ================= */
+function niceStep(max, n) { if (max <= 0) return 1; const raw = max / n; const p = 10 ** Math.floor(Math.log10(raw)); const f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function colPath(x, y, w, h, r = 4) { if (h <= 0.5) return ''; r = Math.min(r, h, w / 2); return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`; }
+const svgOpen = (W, H, label) => `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+function yAxis(W, m, Y, yMax, step, inside, part) {
+  let s = '';
+  for (let v = 0; v <= yMax + 1e-6; v += step) {
+    const y = Y(v);
+    if (part !== 'labels') s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${v === 0 ? 'var(--line2)' : 'var(--line)'}"/>`;
+    if (part === 'grid') continue;
+    if (inside) { if (v > 0) s += `<text x="${m.l + 2}" y="${y - 5}">${esc(moneyC(v))}</text>`; }
+    else s += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end">${esc(moneyC(v))}</text>`;
+  }
+  return s;
+}
+const RO = new ResizeObserver(entries => { for (const en of entries) drawFig(en.target); });
+function mountCharts() { RO.disconnect(); $$('.fig[data-chart]').forEach(el => { drawFig(el); RO.observe(el); }); }
+function drawFig(el) {
+  const W = Math.round(el.clientWidth), H = Math.round(el.clientHeight);
+  if (!W || !H) return;
+  if (el._wh === W + 'x' + H && el._ver === renderVer) return;
+  el._wh = W + 'x' + H; el._ver = renderVer;
+  try { ({gauge: drawGauge, tempo: drawTempo, daily: drawDaily, trend: drawTrend, future: drawFuture, debt: drawDebt})[el.dataset.chart](el, W, H); }
+  catch (err) { el.innerHTML = '<p class="sub">Grafik çizilemedi.</p>'; console.error(err); }
+}
+const tipAttr = (v, lines) => esc([v, ...lines].map(x => String(x).replace(/\|/g, '¦')).join('|'));
+
+function drawGauge(el, W, H) {
+  const st = stats(ui.P), tp = tempo(st), B = tp.B;
+  const small = W < 240;
+  const padY = 6, ring = small ? 18 : 24;
+  const R = Math.max(40, Math.min(W / 2 - ring - 4, (H - 2 * padY) / 1.5 - ring));
+  const cx = W / 2, cy = padY + ring + R;
+  const a0 = 150, sw = 240;
+  const max = B ? Math.max(B * 1.2, st.living * 1.02) : 0;
+  const ang = v => (a0 + sw * (max ? Math.max(0, Math.min(1, v / max)) : 0)) * Math.PI / 180;
+  const pt = (a, r) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const arc = (v1, v2, r) => { const A1 = ang(v1), A2 = ang(v2); if (A2 - A1 < 0.0001) return ''; const [x1, y1] = pt(A1, r), [x2, y2] = pt(A2, r); return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${A2 - A1 > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; };
+  const sw2 = small ? 12 : 16;
+  let s = svgOpen(W, H, 'Yaşam bütçesi göstergesi');
+  const [sx, sy] = pt(a0 * Math.PI / 180, R), [ex, ey] = pt((a0 + sw) * Math.PI / 180, R);
+  s += `<path d="M${sx.toFixed(2)} ${sy.toFixed(2)}A${R} ${R} 0 1 1 ${ex.toFixed(2)} ${ey.toFixed(2)}" stroke="var(--sunk)" stroke-width="${sw2}" fill="none" stroke-linecap="round"/>`;
+  if (max) {
+    const nT = small ? 12 : 24;
+    for (let i = 0; i <= nT; i++) { const a = ang(max * i / nT); const maj = i % (nT / 6) === 0; const [x1, y1] = pt(a, R - sw2 / 2 - 4), [x2, y2] = pt(a, R - sw2 / 2 - (maj ? 11 : 7)); s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink3)" stroke-width="${maj ? 1.4 : 1}" opacity="${maj ? .9 : .5}"/>`; }
+    s += `<path d="${arc(0, B * .85, R + sw2 / 2 + 5)}" stroke="var(--good)" stroke-width="3" fill="none" opacity=".8"/>`;
+    s += `<path d="${arc(B * .85, B, R + sw2 / 2 + 5)}" stroke="var(--caution)" stroke-width="3" fill="none"/>`;
+    const [x1, y1] = pt(ang(B), R - sw2 / 2 - 2), [x2, y2] = pt(ang(B), R + sw2 / 2 + 9);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--warning)" stroke-width="3.5" stroke-linecap="round"/>`;
+    const col = tp.status === 'warning' ? 'var(--warning)' : tp.status === 'caution' ? 'var(--caution)' : 'var(--mark)';
+    if (st.living > 0) s += `<path d="${arc(0, st.living, R)}" stroke="${col}" stroke-width="${sw2}" fill="none" stroke-linecap="round"/>`;
+    if (tp.isCur) {
+      const a = ang(B * tp.f); const [bx, by] = pt(a, R + sw2 / 2 + 4);
+      const ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = small ? 10 : 13, Wd = small ? 6 : 7.5;
+      s += `<path d="M${bx - ux * 2} ${by - uy * 2}L${bx + ux * L + px * Wd} ${by + uy * L + py * Wd}L${bx + ux * L - px * Wd} ${by + uy * L - py * Wd}Z" fill="var(--plan)" stroke="#13212a" stroke-width="2" stroke-linejoin="round"/>`;
+    }
+  }
+  s += '</svg>';
+  let ro;
+  if (B) { const rem = B - st.living; ro = rem >= 0 ? `<div class="v">${esc(moneyR(rem))}</div><div class="l">kalan</div>` : `<div class="v" style="color:#ff7a7e">${esc(moneyR(-rem))}</div><div class="l">aşım</div>`; }
+  else ro = `<div class="v">${esc(moneyR(st.living))}</div><div class="l">harcanan</div>`;
+  el.innerHTML = s + `<div class="readout" style="top:${Math.round(cy - R * 0.32 - 18)}px">${ro}</div>`;
+}
+
+function drawTempo(el, W, H) {
+  const st = stats(ui.P), tp = tempo(st), r = st.r, B = tp.B, n = r.days;
+  const ld = Array(n).fill(0);
+  for (const e of st.E) if (e.k === 1 && e.b === 'living') { const i = dayDiff(r.start, e.t.date); if (i >= 0 && i < n) ld[i] += e.a; }
+  const cum = []; let acc = st.carriedLiving; for (let i = 0; i < n; i++) { acc += ld[i]; cum.push(acc); }
+  const last = tp.isCur ? tp.elapsed - 1 : tp.isFuture ? -1 : n - 1;
+  const top = Math.max(B, last >= 0 ? cum[last] : 0, st.carriedLiving, 1000);
+  const m = {l: 64, r: 14, t: 22, b: 28};
+  const step = niceStep(top * 1.08, 3), yMax = Math.ceil(top * 1.08 / step) * step;
+  const X = i => m.l + (W - m.l - m.r) * (n === 1 ? 0 : i / (n - 1));
+  const Y = v => m.t + (H - m.t - m.b) * (1 - v / yMax);
+  let s = svgOpen(W, H, 'Yaşam harcaması temposu') + yAxis(W, m, Y, yMax, step);
+  [0, Math.floor((n - 1) / 2), n - 1].forEach((i, j) => s += `<text x="${X(i)}" y="${H - 8}" text-anchor="${j === 0 ? 'start' : j === 2 ? 'end' : 'middle'}">${esc(fDay(addDays(r.start, i)))}</text>`);
+  if (B) {
+    s += `<line x1="${X(0)}" y1="${Y(B / n)}" x2="${X(n - 1)}" y2="${Y(B)}" stroke="var(--plan)" stroke-width="1.75"/>`;
+    s += `<text x="${X(n - 1)}" y="${Y(B) - 9}" text-anchor="end" class="plab">Plan ${esc(moneyC(B))}</text>`;
+  }
+  if (last >= 0) {
+    let d = `M${X(0)} ${Y(cum[0])}`; for (let i = 1; i <= last; i++) d += `L${X(i).toFixed(2)} ${Y(cum[i]).toFixed(2)}`;
+    s += `<path d="${d}L${X(last)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--wash)"/>`;
+    s += `<path d="${d}" fill="none" stroke="var(--mark)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const ex = X(last), ey = Y(cum[last]);
+    s += `<circle cx="${ex}" cy="${ey}" r="4.5" fill="var(--mark)" stroke="var(--panel)" stroke-width="2"/>`;
+    const below = B && cum[last] < B * (last + 1) / n;
+    const right = ex < W - 90;
+    const ly = below ? Math.min(ey + 20, Y(0) - 6) : Math.max(ey - 10, 12);
+    s += `<text x="${right ? ex + 9 : ex - 9}" y="${ly}" text-anchor="${right ? 'start' : 'end'}" class="vlab">${esc(moneyC(cum[last]))}</text>`;
+  }
+  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink2)" stroke-width="1" style="display:none"/>`;
+  s += `<rect class="hit" x="${m.l - 6}" y="0" width="${W - m.l - m.r + 12}" height="${H - m.b}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  el._d = {xs: Array.from({length: n}, (_, i) => X(i)), tip: i => ({v: i <= last ? money(cum[i]) : 'Henüz yok', l: [fDayLong(addDays(r.start, i)), B ? 'Plan ' + money(B * (i + 1) / n) : '']})};
+}
+
+function drawDaily(el, W, H) {
+  const st = stats(ui.P), r = st.r, n = r.days, data = st.daily;
+  const mx = Math.max(...data, 0);
+  const m = {l: 4, r: 4, t: 22, b: 38};
+  const step = niceStep(Math.max(mx, 500) * 1.12, 2), yMax = Math.ceil(Math.max(mx, 500) * 1.12 / step) * step;
+  const band = (W - m.l - m.r) / n, bw = Math.max(2, Math.min(24, band - 2));
+  const Y = v => m.t + (H - m.t - m.b) * (1 - v / yMax);
+  let s = svgOpen(W, H, 'Günlük harcama') + yAxis(W, m, Y, yMax, step, true, 'grid');
+  const two = band < 20;
+  const mi = data.indexOf(mx);
+  data.forEach((v, i) => {
+    const x0 = m.l + i * band, x = x0 + (band - bw) / 2, d = pd(addDays(r.start, i)).getDate();
+    if (v > 0) s += `<path d="${colPath(x, Y(v), bw, Y(0) - Y(v), Math.min(4, bw / 2))}" fill="var(--mark)"/>`;
+    s += `<text x="${x0 + band / 2}" y="${two && i % 2 ? H - 6 : H - (two ? 22 : 12)}" text-anchor="middle" style="stroke-width:0">${d}</text>`;
+    const items = st.dailyItems[i];
+    const lines = [fDayLong(addDays(r.start, i)), ...items.slice(0, 5).map(e => `${txTitle(e.t)}: ${money(e.a)}`), ...(items.length > 5 ? [`+${items.length - 5} kalem daha`] : [])];
+    s += `<rect x="${x0}" y="${m.t}" width="${band}" height="${H - m.t - m.b}" fill="transparent" data-tip="${tipAttr(money(v), lines)}"/>`;
+  });
+  s += yAxis(W, m, Y, yMax, step, true, 'labels');
+  if (mx > 0) { const x = m.l + mi * band + band / 2; s += `<text x="${Math.min(Math.max(x, m.l + 22), W - 26)}" y="${Y(mx) - 7}" text-anchor="middle" class="vlab">${esc(moneyC(mx))}</text>`; }
+  el.innerHTML = s + '</svg>';
+}
+
+function drawTrend(el, W, H) {
+  const ps = [-5, -4, -3, -2, -1, 0].map(i => pAdd(ui.P, i));
+  const d = ps.map(p => { const s = stats(p); return {p, inc: s.income, exp: s.total}; });
+  const mx = Math.max(...d.map(x => Math.max(x.inc, x.exp)), 1000);
+  const m = {l: 64, r: 6, t: 22, b: 28};
+  const step = niceStep(mx * 1.08, 3), yMax = Math.ceil(mx * 1.08 / step) * step;
+  const band = (W - m.l - m.r) / d.length, bw = Math.min(22, (band - 14) / 2);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - v / yMax);
+  let s = svgOpen(W, H, 'Son 6 dönem gelir ve harcama') + yAxis(W, m, Y, yMax, step);
+  d.forEach((x, i) => {
+    const cx = m.l + i * band + band / 2;
+    s += `<path d="${colPath(cx - bw - 1, Y(x.inc), bw, Y(0) - Y(x.inc))}" fill="var(--quiet)"/>`;
+    s += `<path d="${colPath(cx + 1, Y(x.exp), bw, Y(0) - Y(x.exp))}" fill="var(--mark)"/>`;
+    s += `<rect x="${cx - band / 2}" y="${m.t}" width="${band}" height="${H - m.t - m.b}" fill="transparent" data-tip="${tipAttr(pName(x.p) + ' dönemi', ['Gelir ' + moneyR(x.inc), 'Harcama ' + moneyR(x.exp), 'Kalan ' + moneyR(x.inc - x.exp)])}"/>`;
+    s += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${esc(pShort(x.p))}</text>`;
+  });
+  const L = d[d.length - 1];
+  if (L.exp > 0) { const lx = m.l + (d.length - 1) * band + band / 2 + 1 + bw / 2; const edge = lx + 34 > W; s += `<text x="${edge ? W - 2 : lx}" y="${Y(L.exp) - 7}" text-anchor="${edge ? 'end' : 'middle'}" class="vlab">${esc(moneyC(L.exp))}</text>`; }
+  el.innerHTML = s + '</svg>';
+}
+
+function drawFuture(el, W, H) {
+  const st = stats(ui.P);
+  const ks = Array.from({length: 6}, (_, i) => pAdd(ui.P, i + 1));
+  const d = ks.map(p => ({p, v: st.fut[p] || 0, items: st.futItems[p] || []}));
+  const mx = Math.max(...d.map(x => x.v), 100);
+  const m = {l: 8, r: 8, t: 24, b: 28};
+  const band = (W - m.l - m.r) / d.length, bw = Math.min(24, band - 8);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - v / (mx * 1.05));
+  let s = svgOpen(W, H, 'Sonraki dönemlere bağlı taksitler');
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line2)"/>`;
+  d.forEach((x, i) => {
+    const cx = m.l + i * band + band / 2;
+    if (x.v > 0) { s += `<path d="${colPath(cx - bw / 2, Y(x.v), bw, Y(0) - Y(x.v))}" fill="var(--mark)"/>`; s += `<text x="${cx}" y="${Y(x.v) - 7}" text-anchor="middle" class="vlab">${esc(moneyC(x.v))}</text>`; }
+    const lines = [pName(x.p) + ' dönemi', ...x.items.slice(0, 6).map(e => `${txTitle(e.t)} ${e.k}/${e.n}: ${money(e.a)}`), ...(x.items.length > 6 ? [`+${x.items.length - 6} kalem daha`] : [])];
+    s += `<rect x="${cx - band / 2}" y="${m.t}" width="${band}" height="${H - m.t - m.b}" fill="transparent" data-tip="${tipAttr(money(x.v), lines)}"/>`;
+    s += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${esc(pShort(x.p))}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+function drawDebt(el, W, H) {
+  if (!C.snaps.length) { el.innerHTML = ''; return; }
+  const cur = pKey(today());
+  const plans = live(state.plan).filter(p => nz(p.total) !== null).sort((a, b) => a.id.localeCompare(b.id));
+  const p0 = pKey(C.snaps[0].date);
+  const pEnd = plans.length ? (plans[plans.length - 1].id > cur ? plans[plans.length - 1].id : cur) : cur;
+  const ps = []; for (let p = p0; p <= pEnd && ps.length < 80; p = pAdd(p, 1)) ps.push(p);
+  const pts = ps.map(p => { const end = p === cur ? today() : pRange(p).end; const act = p <= cur ? totalAt(end) : null; const pl = planOf(p); return {p, act, plan: pl && nz(pl.total) !== null ? Math.max(0, +pl.total) : null}; });
+  const firstPlan = pts.findIndex(x => x.plan !== null);
+  if (firstPlan > 0 && pts[firstPlan - 1].act !== null) pts[firstPlan - 1].planStart = pts[firstPlan - 1].act;
+  const mx = Math.max(...pts.map(x => Math.max(x.act || 0, x.plan || 0)), 1000);
+  const m = {l: 64, r: 16, t: 22, b: 28};
+  const step = niceStep(mx * 1.08, 3), yMax = Math.ceil(mx * 1.08 / step) * step;
+  const n = pts.length;
+  const X = i => n === 1 ? (m.l + (W - m.l - m.r) / 2) : m.l + (W - m.l - m.r) * i / (n - 1);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - v / yMax);
+  let s = svgOpen(W, H, 'Toplam borç') + yAxis(W, m, Y, yMax, step);
+  const planPts = pts.map((x, i) => ({i, v: x.plan !== null ? x.plan : x.planStart})).filter(x => x.v !== undefined && x.v !== null);
+  if (planPts.length > 1) s += `<path d="${planPts.map((x, k) => `${k ? 'L' : 'M'}${X(x.i).toFixed(2)} ${Y(x.v).toFixed(2)}`).join('')}" fill="none" stroke="var(--plan)" stroke-width="1.75"/>`;
+  const actPts = pts.map((x, i) => ({i, v: x.act})).filter(x => x.v !== null);
+  if (actPts.length) {
+    s += `<path d="${actPts.map((x, k) => `${k ? 'L' : 'M'}${X(x.i).toFixed(2)} ${Y(Math.max(0, x.v)).toFixed(2)}`).join('')}" fill="none" stroke="var(--mark)" stroke-width="2" stroke-linejoin="round"/>`;
+    const L = actPts[actPts.length - 1];
+    s += `<circle cx="${X(L.i)}" cy="${Y(Math.max(0, L.v))}" r="4.5" fill="var(--mark)" stroke="var(--panel)" stroke-width="2"/>`;
+  }
+  const maxL = Math.max(2, Math.floor((W - m.l - m.r) / 60));
+  const every = Math.max(1, Math.ceil((n - 1) / (maxL - 1)));
+  pts.forEach((x, i) => { if (i === n - 1 || (i % every === 0 && n - 1 - i >= every * 0.75)) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(pShort(x.p, true))}</text>`; });
+  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink2)" stroke-width="1" style="display:none"/>`;
+  s += `<rect class="hit" x="${m.l - 10}" y="0" width="${W - m.l - m.r + 20}" height="${H - m.b}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  el._d = {xs: pts.map((_, i) => X(i)), tip: i => ({v: pts[i].act !== null ? money(pts[i].act) : (pts[i].plan !== null ? 'Plan ' + moneyR(pts[i].plan) : '—'), l: [pName(pts[i].p) + ' dönemi', pts[i].act !== null && pts[i].plan !== null ? 'Plan ' + moneyR(pts[i].plan) : '']})};
+}
+
+/* ================= tooltip & crosshair ================= */
+const tipEl = $('#tip');
+function showTip(v, lines, x, y) {
+  tipEl.textContent = '';
+  const b = document.createElement('b'); b.textContent = v; tipEl.appendChild(b);
+  for (const l of (lines || [])) { if (!l) continue; const sp = document.createElement('span'); sp.textContent = l; tipEl.appendChild(sp); }
+  tipEl.hidden = false;
+  const w = tipEl.offsetWidth, hh = tipEl.offsetHeight;
+  let left = x + 14, top = y - hh - 12;
+  if (left + w > window.innerWidth - 8) left = x - w - 14;
+  if (top < 8) top = y + 16;
+  tipEl.style.left = Math.max(8, left) + 'px'; tipEl.style.top = top + 'px';
+}
+function hideTip() { tipEl.hidden = true; $$('.xh').forEach(l => l.style.display = 'none'); }
+function onPoint(e) {
+  const t = e.target;
+  if (!(t instanceof Element)) return;
+  const hit = t.closest('.hit');
+  if (hit) {
+    const fig = hit.closest('.fig'); const d = fig && fig._d; if (!d) return;
+    const rect = fig.getBoundingClientRect(); const x = e.clientX - rect.left;
+    let best = 0, bd = Infinity; d.xs.forEach((xx, i) => { const dd = Math.abs(xx - x); if (dd < bd) { bd = dd; best = i; } });
+    const ln = fig.querySelector('.xh'); if (ln) { ln.setAttribute('x1', d.xs[best]); ln.setAttribute('x2', d.xs[best]); ln.style.display = ''; }
+    const tt = d.tip(best); showTip(tt.v, tt.l, e.clientX, e.clientY); return;
+  }
+  const tp = t.closest('[data-tip]');
+  if (tp) { const [v, ...lines] = tp.getAttribute('data-tip').split('|'); showTip(v, lines, e.clientX, e.clientY); return; }
+  if (e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+  hideTip();
+}
+document.addEventListener('pointermove', onPoint, {passive: true});
+document.addEventListener('pointerdown', onPoint, {passive: true});
+window.addEventListener('scroll', () => { if (!tipEl.hidden) hideTip(); }, {passive: true});
+
+/* ================= toast ================= */
+function toast(msg, action) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button class="link" data-act="${esc(action.act)}">${esc(action.label)}</button>` : ''}`;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, action ? 6000 : 2600);
+}
+
+/* ================= sheets ================= */
+function openSheet(html) {
+  ui.lastFocus = document.activeElement;
+  const pn = $('#pn');
+  pn.innerHTML = html;
+  $('#sheet').hidden = false;
+  document.body.style.overflow = 'hidden';
+  pn.focus({preventScroll: true});
+}
+function closeSheet() {
+  $('#sheet').hidden = true;
+  $('#pn').innerHTML = '';
+  document.body.style.overflow = '';
+  F = null;
+  if (SY.renderLater) { SY.renderLater = false; render(); }
+  if (ui.lastFocus && ui.lastFocus.focus) { try { ui.lastFocus.focus({preventScroll: true}); } catch (e) { /* ignore */ } }
+}
+function rerenderSheet(fn) {
+  const body = $('.pn-b', $('#pn'));
+  const top = body ? body.scrollTop : 0;
+  $('#pn').innerHTML = fn();
+  const nb = $('.pn-b', $('#pn')); if (nb) nb.scrollTop = top;
+}
+
+/* ---- transaction form ---- */
+const fxGuess = c => state.fx[c + ':' + today()] || FX0[c] || 1;
+function defaultMethod(kind) {
+  const m = S().last[kind];
+  const ok = S().methods.find(x => x.id === m && (kind === 'expense' || (x.kind !== 'credit' && x.kind !== 'transfer')));
+  return ok ? ok.id : (kind === 'expense' ? 'y-kredi' : (S().methods.find(x => x.kind === 'debit') || S().methods[0]).id);
+}
+function openTx(kind = 'expense', tx = null) {
+  const firstDebt = debtsSorted()[0];
+  const at = tripOf(S().activeTrip);
+  F = tx ? {
+    id: tx.id, kind: tx.kind, s: amtToStr(tx.currency && tx.currency !== 'TRY' ? tx.fxAmount : tx.amount), currency: tx.currency || 'TRY', rate: tx.fxRate || null, rateNote: '',
+    cat: tx.cat || null, method: tx.method, inst: Math.max(1, tx.inst | 0), date: tx.date, note: tx.note || '', trip: tx.trip || '', target: tx.target || (firstDebt && firstDebt.id) || null, del: false
+  } : {
+    id: null, kind, s: '', currency: kind === 'expense' && at && at.currency ? at.currency : 'TRY', rate: null, rateNote: '', cat: null, method: defaultMethod(kind), inst: 1,
+    date: today(), note: '', trip: kind === 'expense' && at ? at.id : '', target: (firstDebt && firstDebt.id) || null, del: false
+  };
+  openSheet(sheetTx());
+  if (!PREVIEW && F.currency !== 'TRY' && !F.id) fetchRate();
+}
+function amtToStr(n) { if (!n) return ''; return String(round2(n)).replace('.', ','); }
+const fAmt = () => { const n = parseFloat((F.s || '0').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+function fmtS(s) { if (!s) return '0'; const [i, d] = s.split(','); return NF0.format(Number(i || 0)) + (d !== undefined ? ',' + d : ''); }
+const fxRate = () => F.currency === 'TRY' ? 1 : (F.rate || fxGuess(F.currency));
+const fTL = () => round2(fAmt() * fxRate());
+function amtSub() {
+  const a = fAmt();
+  if (F.currency !== 'TRY') return a ? `≈ ${money(fTL())}, 1 ${F.currency} = ${NFR.format(fxRate())} ₺` : `1 ${F.currency} = ${NFR.format(fxRate())} ₺`;
+  if (F.kind === 'expense' && F.inst > 1 && a) return `${F.inst} taksit, dönem başına ${money(splitAmt(a, F.inst)[0])}`;
+  return '';
+}
+function liveNotes() {
+  if (!F || F.kind !== 'expense' || !S().rules) return {cat: '', trip: ''};
+  const amt = fTL();
+  let cat = '', trip = '';
+  if (F.cat === 'araba' && !F.trip) cat += ruleDiv('araba');
+  if (F.cat === 'telefon') cat += ruleDiv('telefon');
+  if (F.trip && isCredit(F.method) && /nakit|atm|çekim/i.test(F.note || '')) trip += ruleDiv('atm', 'red');
+  if (F.cat && LIVING.includes(F.cat) && !F.trip) {
+    const P = pKey(F.date || today()); const lim = limitOf(P, F.cat);
+    if (lim !== null) {
+      const spent = sum(C.ent.filter(e => e.p === P && e.t.cat === F.cat && e.t.id !== F.id && !e.t.trip), e => e.a);
+      const after = spent + (F.inst > 1 ? splitAmt(amt, F.inst)[0] : amt);
+      if (lim === 0 && amt > 0) cat += `<div class="rule">Planında bu dönem ${esc(catName(F.cat))} için harcama yok.</div>`;
+      else if (lim > 0 && after > lim) cat += `<div class="rule">Bu harcamayla ${esc(catName(F.cat))} limiti (${moneyR(lim)}) ${moneyR(after - lim)} aşılır.</div>`;
+    }
+  }
+  if (F.trip) {
+    const tr = tripOf(F.trip), g = tr && groupOf(tr.group);
+    if (g) {
+      const after = groupSpend(g.id, F.id).total + amt;
+      if (g.max && after > g.max) trip += `<div class="rule red">Bu harcamayla ${esc(g.name)} üst sınırı (${moneyR(g.max)}) aşılır.</div>`;
+      else if (g.budget && after > g.budget) trip += `<div class="rule">Bu harcamayla ${esc(g.name)} bütçesi (${moneyR(g.budget)}) aşılır.</div>`;
+      else if (g.budget) trip += `<div class="rule info">Bu harcamadan sonra gezi bütçesinde ${moneyR(g.budget - after)} kalır.</div>`;
+    }
+  }
+  return {cat, trip};
+}
+function quick() {
+  const since = addDays(today(), -120);
+  const cnt = new Map();
+  for (const t of live(state.txs)) if (t.kind === 'expense' && t.date >= since && t.note && (t.inst | 0) <= 1 && !t.trip) {
+    const k = t.cat + '|' + lower(t.note) + '|' + t.method;
+    const c = cnt.get(k) || {t, n: 0}; c.n++; if (t.date > c.t.date) c.t = t; cnt.set(k, c);
+  }
+  return [...cnt.values()].sort((a, b) => b.n - a.n || b.t.date.localeCompare(a.t.date)).slice(0, 5).map(x => x.t);
+}
+function sheetTx() {
+  const k = F.kind, a = fAmt();
+  const cats = k === 'expense' ? CATS : k === 'income' ? INCS : null;
+  const meths = k === 'expense' ? S().methods : S().methods.filter(m => m.kind !== 'credit' && m.kind !== 'transfer');
+  const qs = k === 'expense' && !F.id ? quick() : [];
+  const debts = debtsSorted();
+  const trips = live(state.trips);
+  const rules = S().rules;
+  const ln = liveNotes();
+  const mk = method(F.method).kind;
+  return `<div class="pn-h"><div class="seg" role="group" aria-label="Kayıt türü">${[['expense', 'Gider'], ['income', 'Gelir'], ['payment', 'Borç ödemesi']].map(([v, l]) => `<button data-act="f-kind" data-v="${v}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>
+      <button class="ib" data-act="close" aria-label="Kapat">${icon('x')}</button></div>
+    <div class="amt"><span class="c">${esc(curSym(F.currency))}</span><span class="n${F.s ? '' : ' ph'}" id="fAmt">${esc(fmtS(F.s))}</span></div>
+    <div class="amt-s" id="fAmtS">${esc(amtSub())}</div>
+    <div class="pn-b">
+      ${qs.length ? `<div><span class="fl">Sık kullanılanlar</span><div class="chips">${qs.map(t => `<button class="chip" data-act="f-quick" data-id="${esc(t.id)}">${esc(t.note)}</button>`).join('')}</div></div>` : ''}
+      ${cats ? `<div><span class="fl">Kategori</span><div class="cats">${cats.map(c => `<button class="cat" data-act="f-cat" data-v="${c.id}" aria-pressed="${F.cat === c.id}">${icon(c.id)}<span>${esc(c.short)}</span></button>`).join('')}</div><div id="fCatNote">${ln.cat}</div></div>`
+        : `<div><span class="fl">Hangi borca</span><div class="chips">${debts.map(d => `<button class="chip" data-act="f-target" data-v="${esc(d.id)}" aria-pressed="${F.target === d.id}">${esc(d.name)}</button>`).join('')}</div>
+          ${(debts.find(d => d.id === F.target) || {}).kind === 'card' ? ruleDiv('cardPay', 'info') : ''}</div>`}
+      <div><span class="fl">${k === 'expense' ? 'Ödeme yöntemi' : k === 'income' ? 'Hangi hesaba' : 'Hangi hesaptan'}</span><div class="chips">${meths.map(m => `<button class="chip" data-act="f-method" data-v="${esc(m.id)}" aria-pressed="${F.method === m.id}">${esc(m.name)}</button>`).join('')}</div>
+        ${k === 'expense' && mk === 'debit' && !F.trip ? ruleDiv('debit') : ''}</div>
+      ${k === 'expense' && isCredit(F.method) ? `<div><span class="fl">Taksit</span><div class="chips">${[1, 2, 3, 4, 5, 6, 9, 12].map(n => `<button class="chip" data-act="f-inst" data-v="${n}" aria-pressed="${F.inst === n}">${n === 1 ? 'Peşin' : n}</button>`).join('')}</div>
+        ${F.inst > 1 ? ruleDiv('taksit') : ''}</div>` : ''}
+      ${k === 'expense' && trips.length ? `<div><span class="fl">Gezi</span><div class="chips"><button class="chip" data-act="f-trip" data-v="" aria-pressed="${!F.trip}">Gezi değil</button>${trips.map(t => `<button class="chip" data-act="f-trip" data-v="${esc(t.id)}" aria-pressed="${F.trip === t.id}">${esc(t.name)}</button>`).join('')}</div><div id="fTripNote">${ln.trip}</div></div>` : ''}
+      <div><span class="fl">Para birimi</span><div class="chips">${CUR.slice(0, 5).map(c => `<button class="chip" data-act="f-cur" data-v="${c.c}" aria-pressed="${F.currency === c.c}">${esc(c.s)} ${esc(c.n)}</button>`).join('')}
+        <label class="vh" for="fCurMore">Diğer para birimleri</label><select class="inp sm" id="fCurMore"><option value="">Diğer</option>${CUR.slice(5).map(c => `<option value="${c.c}" ${F.currency === c.c ? 'selected' : ''}>${esc(c.s)} ${esc(c.n)}</option>`).join('')}</select></div>
+        ${F.currency !== 'TRY' ? `<div class="fxrow"><label for="fRate">1 ${F.currency} =</label><input class="inp" id="fRate" inputmode="decimal" value="${esc(NFR.format(fxRate()))}"><span>₺</span>${PREVIEW ? '' : `<button class="link" data-act="f-rate">Güncel kuru al</button>`}</div>
+          <p class="sub" style="margin-top:6px">${esc(F.rateNote || (PREVIEW ? `Önizlemede kur internetten alınamıyor; ${fDate(FX0.date)} tarihli yaklaşık kur kullanılıyor.` : 'Ekstre gelince bankanın kestiği TL tutarına göre düzeltebilirsin.'))}</p>
+          ${k === 'expense' ? ruleDiv('fx') : ''}` : ''}</div>
+      <div><span class="fl">Tarih</span><div class="chips"><button class="chip" data-act="f-date" data-v="0" aria-pressed="${F.date === today()}">Bugün</button><button class="chip" data-act="f-date" data-v="-1" aria-pressed="${F.date === addDays(today(), -1)}">Dün</button><label class="vh" for="fDate">Tarih seç</label><input class="inp sm" type="date" id="fDate" value="${esc(F.date)}"></div></div>
+      <div><label class="fl" for="fNote">Not</label><input class="inp" id="fNote" maxlength="80" placeholder="${k === 'income' ? 'Örn. Aralık maaşı' : k === 'payment' ? 'Örn. Ekstre ödemesi' : 'Örn. Migros, BiTaksi, öğle yemeği'}" value="${esc(F.note)}" autocomplete="off"></div>
+      ${F.id ? `<button class="btn dng" data-act="f-del">${F.del ? 'Silmek için tekrar dokun' : 'Kaydı sil'}</button>` : ''}
+    </div>
+    <div class="pn-f"><div class="kp">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'del'].map(x => `<button data-act="kp" data-v="${x}" aria-label="${x === 'del' ? 'Son rakamı sil' : x === ',' ? 'Virgül' : x}">${x === 'del' ? icon('back') : x}</button>`).join('')}</div>
+      <button class="save" data-act="f-save" id="fSave" ${a > 0 ? '' : 'disabled'}>${F.id ? 'Değişikliği kaydet' : 'Kaydet'}</button></div>`;
+}
+function kp(v) {
+  let s = F.s || '';
+  if (v === 'del') s = s.slice(0, -1);
+  else if (v === ',') { if (!s.includes(',')) s = (s || '0') + ','; }
+  else {
+    const [i, d] = s.split(',');
+    if (d !== undefined) { if (d.length < 2) s += v; }
+    else if ((i || '').replace(/^0+/, '').length < 9) s = (s === '0' ? '' : s) + v;
+  }
+  F.s = s;
+  const n = $('#fAmt'); n.textContent = fmtS(s); n.classList.toggle('ph', !s);
+  $('#fAmtS').textContent = amtSub();
+  $('#fSave').disabled = !(fAmt() > 0);
+  const ln = liveNotes();
+  const cn = $('#fCatNote'); if (cn) cn.innerHTML = ln.cat;
+  const tn = $('#fTripNote'); if (tn) tn.innerHTML = ln.trip;
+}
+function saveTx() {
+  const a = fAmt();
+  if (!(a > 0)) return;
+  if (F.kind !== 'payment' && !F.cat) { toast('Bir kategori seç'); return; }
+  if (F.kind === 'payment' && !F.target) { toast('Hangi borca ödendiğini seç'); return; }
+  const fx = F.currency !== 'TRY', rate = fxRate();
+  const rec = {
+    kind: F.kind, date: F.date || today(), amount: round2(fx ? a * rate : a), currency: F.currency, fxAmount: fx ? a : null, fxRate: fx ? rate : null,
+    cat: F.kind === 'payment' ? null : F.cat, method: F.method, inst: F.kind === 'expense' && isCredit(F.method) ? F.inst : 1,
+    note: (F.note || '').trim(), trip: F.kind === 'expense' ? (F.trip || '') : '', target: F.kind === 'payment' ? F.target : null
+  };
+  let msg, t;
+  if (F.id) { t = state.txs.find(x => x.id === F.id); Object.assign(t, rec); msg = 'Kayıt güncellendi'; }
+  else { t = Object.assign({id: uid()}, rec, {src: 'manual', createdAt: now(), deleted: false}); state.txs.push(t); msg = 'Kaydedildi'; }
+  touch('txs', t);
+  if (method(F.method).kind !== 'transfer') S().last[F.kind] = F.method;
+  if (fx) state.fx[F.currency + ':' + rec.date] = rate;
+  commit();
+  const P = pKey(rec.date);
+  if (P !== ui.P) msg += `, ${pName(P)} dönemine eklendi`;
+  ui.P = P;
+  closeSheet();
+  render();
+  toast(msg);
+}
+async function fetchRate() {
+  if (PREVIEW || !F) return;
+  const c = F.currency, d = F.date || today();
+  if (c === 'TRY') return;
+  const cached = state.fx[c + ':' + d];
+  if (cached) { F.rate = cached; F.rateNote = `${fDate(d)} için kaydedilmiş kur kullanılıyor.`; rerenderSheet(sheetTx); return; }
+  F.rateNote = 'Kur alınıyor…'; rerenderSheet(sheetTx);
+  try {
+    const url = `https://api.frankfurter.dev/v2/rates?base=${encodeURIComponent(c)}&quotes=TRY${d < today() ? '&date=' + d : ''}`;
+    const res = await fetch(url); if (!res.ok) throw new Error('http');
+    const j = await res.json();
+    const row = Array.isArray(j) ? j.find(x => x.quote === 'TRY') : null;
+    if (!row || !row.rate) throw new Error('rate');
+    if (!F || F.currency !== c) return;
+    F.rate = row.rate; F.rateNote = `${fDate(row.date)} tarihli kur alındı. Ekstre gelince bankanın kestiği TL tutarına göre düzeltebilirsin.`;
+    state.fx[c + ':' + d] = row.rate; save();
+  } catch (e) { if (F) F.rateNote = 'Kur alınamadı. Yaklaşık kur kullanılıyor, istersen elle düzelt.'; }
+  if (F) rerenderSheet(sheetTx);
+}
+
+/* ---- other sheets ---- */
+const sheetHead = t => `<div class="pn-h"><h2>${esc(t)}</h2><button class="ib" data-act="close" aria-label="Kapat">${icon('x')}</button></div>`;
+function openSnap(id) {
+  const d = state.debts.find(x => x.id === id); if (!d) return;
+  const l = balAt(id, today());
+  openSheet(`${sheetHead(d.name + ': güncel bakiye')}
+    <div class="pn-b" style="border:0"><p class="sub">Ekstredeki ya da bankanın uygulamasındaki güncel borcu gir. Hesap artıdaysa eksi yaz.</p>
+      <div class="fld"><label for="snBal">Bakiye (₺)</label><input class="inp" id="snBal" inputmode="decimal" placeholder="${l ? esc(NF0.format(l.balance)) : 'Örn. 215.905'}"></div>
+      <div class="fld"><label for="snInt">Bu kayıttaki faiz (isteğe bağlı, ₺)</label><input class="inp" id="snInt" inputmode="decimal" placeholder="Örn. 20.581"></div>
+      <div class="fld"><label for="snDate">Tarih</label><input class="inp sm" type="date" id="snDate" value="${today()}"></div>
+      <div class="btns"><button class="btn pri" data-act="snap-save" data-id="${esc(id)}">Kaydet</button></div></div>`);
+}
+function openDebt(id) {
+  const d = id ? state.debts.find(x => x.id === id) : null;
+  openSheet(`${sheetHead(d ? 'Borcu düzenle' : 'Borç ekle')}
+    <div class="pn-b" style="border:0">
+      <div class="fld"><label for="dbName">Adı</label><input class="inp" id="dbName" maxlength="40" placeholder="Örn. İhtiyaç kredisi" value="${d ? esc(d.name) : ''}"></div>
+      <div class="fld"><label for="dbLimit">Limit (esnek hesap için, isteğe bağlı)</label><input class="inp" id="dbLimit" inputmode="decimal" value="${d && d.limit ? esc(NF0.format(d.limit)) : ''}"></div>
+      ${d ? '' : `<div class="fld"><label for="dbBal">Güncel bakiye (₺)</label><input class="inp" id="dbBal" inputmode="decimal" placeholder="Örn. 48.000"></div>`}
+      <div class="btns"><button class="btn pri" data-act="debt-save" data-id="${d ? esc(d.id) : ''}">Kaydet</button>${d ? `<button class="btn dng" data-act="debt-del" data-id="${esc(d.id)}">Borcu sil</button>` : ''}</div></div>`);
+}
+function openTrip(id) {
+  const t = id ? tripOf(id) : null;
+  const groups = S().tripGroups || [];
+  openSheet(`${sheetHead(t ? 'Geziyi düzenle' : 'Gezi ekle')}
+    <div class="pn-b" style="border:0">
+      <div class="fld"><label for="trName">Adı</label><input class="inp" id="trName" maxlength="30" placeholder="Örn. Roma" value="${t ? esc(t.name) : ''}"></div>
+      <div class="fld"><label for="trCur">Para birimi</label><select class="inp" id="trCur">${CUR.map(c => `<option value="${c.c}" ${(t ? t.currency : 'EUR') === c.c ? 'selected' : ''}>${esc(c.s)} ${esc(c.n)}</option>`).join('')}</select></div>
+      <div class="lims"><label>Başlangıç<input class="inp" type="date" id="trStart" value="${t ? esc(t.start || '') : ''}"></label><label>Bitiş<input class="inp" type="date" id="trEnd" value="${t ? esc(t.end || '') : ''}"></label></div>
+      <div class="fld"><label for="trGroup">Bütçe grubu</label><select class="inp" id="trGroup">${groups.map(g => `<option value="${esc(g.id)}" ${t && t.group === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}<option value="__new" ${!groups.length ? 'selected' : ''}>Yeni grup oluştur</option></select></div>
+      <div class="btns"><button class="btn pri" data-act="trip-save" data-id="${t ? esc(t.id) : ''}">Kaydet</button>${t ? `<button class="btn dng" data-act="trip-del" data-id="${esc(t.id)}">Geziyi sil</button>` : ''}</div></div>`);
+}
+function openGroup(id) {
+  const g = groupOf(id); if (!g) return;
+  openSheet(`${sheetHead('Gezi bütçesi')}
+    <div class="pn-b" style="border:0">
+      <div class="fld"><label for="grName">Adı</label><input class="inp" id="grName" maxlength="40" value="${esc(g.name)}"></div>
+      <div class="lims"><label>Bütçe<input class="inp" id="grBudget" inputmode="decimal" value="${g.budget ? esc(NF0.format(g.budget)) : ''}"></label><label>Üst sınır<input class="inp" id="grMax" inputmode="decimal" value="${g.max ? esc(NF0.format(g.max)) : ''}"></label></div>
+      <div class="btns"><button class="btn pri" data-act="group-save" data-id="${esc(g.id)}">Kaydet</button></div></div>`);
+}
+function confirmSheet(title, text, label, fn) {
+  pendingConfirm = fn;
+  openSheet(`${sheetHead(title)}<div class="pn-b" style="border:0"><p class="sub" style="font-size:15px">${esc(text)}</p><div class="btns"><button class="btn dng" data-act="confirm-yes">${esc(label)}</button><button class="btn" data-act="close">Vazgeç</button></div></div>`);
+}
+function csv() {
+  const head = ['Tarih', 'Dönem', 'Tür', 'Tutar (TL)', 'Kategori', 'Ödeme yöntemi', 'Taksit', 'Gezi', 'Not', 'Para birimi', 'Döviz tutarı', 'Kur'];
+  const q = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const numS = v => v === null || v === undefined || v === '' ? '' : String(v).replace('.', ',');
+  const rows = live(state.txs).sort((a, b) => a.date.localeCompare(b.date)).map(t => [t.date, pName(pKey(t.date)), t.kind === 'expense' ? 'Gider' : t.kind === 'income' ? 'Gelir' : 'Borç ödemesi', numS(t.amount), t.kind === 'payment' ? ((state.debts.find(d => d.id === t.target) || {}).name || '') : catName(t.cat), method(t.method).name, Math.max(1, t.inst | 0), (tripOf(t.trip) || {}).name || '', t.note, t.currency || 'TRY', numS(t.fxAmount), numS(t.fxRate)]);
+  return '﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\n');
+}
+function openExport(kind) {
+  const exp = Object.assign({}, state); delete exp.conn; delete exp.dirty;
+  const text = kind === 'csv' ? csv() : JSON.stringify(exp, null, 1);
+  window.__exp = {text, name: kind === 'csv' ? `logbook-${today()}.csv` : `logbook-yedek-${today()}.json`, type: kind === 'csv' ? 'text/csv' : 'application/json'};
+  openSheet(`${sheetHead(kind === 'csv' ? 'Excel için CSV' : 'Yedek')}
+    <div class="pn-b" style="border:0"><p class="sub">${kind === 'csv' ? 'Noktalı virgülle ayrılmış; Türkçe Excel ile doğrudan açılır.' : 'Bu metni sakladığında kayıtlarını daha sonra geri yükleyebilirsin. Gizli anahtarın yedeğe girmez.'}${PREVIEW ? ' Önizlemede dosya indirilemiyor, metni kopyalayabilirsin.' : ''}</p>
+      <label class="vh" for="exText">Dışa aktarılan metin</label><textarea class="inp" id="exText" rows="8" readonly style="font:13px/1.4 ui-monospace,Menlo,monospace">${esc(text.replace('﻿', '').slice(0, 20000))}</textarea>
+      <div class="btns"><button class="btn pri" data-act="ex-copy">Kopyala</button>${PREVIEW ? '' : '<button class="btn" data-act="ex-dl">Dosya olarak indir</button>'}</div></div>`);
+}
+function openImport() {
+  openSheet(`${sheetHead('Yedekten yükle')}
+    <div class="pn-b" style="border:0"><p class="sub">Daha önce aldığın yedeği seç ya da metnini yapıştır. Bu cihazdaki kayıtlar yedektekilerle değiştirilir.</p>
+      <label class="fl" for="imFile">Yedek dosyası</label><input class="inp" type="file" id="imFile" accept=".json,application/json">
+      <label class="fl" for="imText">ya da yedek metni</label><textarea class="inp" id="imText" rows="6" placeholder='{"v":2,...}'></textarea>
+      <div class="btns"><button class="btn pri" data-act="im-go">Geri yükle</button></div></div>`);
+}
+function doImport(text) {
+  let s;
+  try { s = JSON.parse(text); } catch (e) { toast('Bu metin geçerli bir yedek değil'); return; }
+  if (s && s.type === 'logbook-baslangic') { try { const r = importStart(s); closeSheet(); ui.P = null; render(); toast(`Başlangıç dosyası yüklendi: ${r.plan} dönem planı, ${r.debts} borç`); } catch (e) { toast(e.message); } return; }
+  if (!s || s.v !== 2 || !Array.isArray(s.txs)) { toast('Bu metin geçerli bir yedek değil'); return; }
+  confirmSheet('Yedek yüklensin mi?', `Yedekte ${s.txs.filter(t => !t.deleted).length} kayıt var. Bu cihazdaki kayıtlar bunlarla değiştirilecek.`, 'Yedeği yükle', () => {
+    const conn = state.conn;
+    state = normalize(Object.assign(fresh(), s));
+    state.conn = conn;
+    for (const c of COLS) { state.dirty[c] = {}; for (const r of (c === 'settings' ? [state.settings] : state[c])) { r.updatedAt = now(); state.dirty[c][r.id] = true; } }
+    commit(); ui.P = null; render(); toast('Yedek yüklendi');
+  });
+}
+
+/* ================= events ================= */
+document.addEventListener('click', e => {
+  const a = e.target instanceof Element ? e.target.closest('[data-act]') : null;
+  if (!a) return;
+  const act = a.dataset.act, v = a.dataset.v, id = a.dataset.id;
+  switch (act) {
+    case 'go': setView(v); break;
+    case 'goP': ui.P = v; render(); window.scrollTo(0, 0); break;
+    case 'pprev': ui.P = pAdd(ui.P, -1); render(); break;
+    case 'pnext': ui.P = pAdd(ui.P, 1); render(); break;
+    case 'add': openTx(a.dataset.kind || 'expense'); break;
+    case 'edit': { const t = state.txs.find(x => x.id === id); if (t) openTx(t.kind, t); break; }
+    case 'filter': ui.filter = v; render(); break;
+    case 'close': closeSheet(); break;
+    case 'sync': syncNow(); toast('Eşitleniyor'); break;
+    case 'trip-mode': S().activeTrip = v || ''; touch('settings', S()); commit(); render(); toast(v ? `Gezi modu açık: ${(tripOf(v) || {}).name}` : 'Gezi modu kapandı'); break;
+    case 'rm-sample': confirmSheet('Örnek veriler kaldırılsın mı?', 'Örnek kayıtlar, örnek plan ve örnek borçlar silinir. Senin eklediklerin kalır.', 'Örnekleri kaldır', () => { removeSample(); ui.P = null; render(); toast('Örnek veriler kaldırıldı'); }); break;
+    case 'load-sample': { const keep = state.txs.filter(t => t.src !== 'sample'); const s = sampleState(); s.txs.push(...keep); state = s; save(); ui.P = null; render(); toast('Örnek veriler yüklendi'); break; }
+    case 'wipe': confirmSheet(PREVIEW ? 'Tüm veriler silinsin mi?' : 'Bu cihazdaki veriler temizlensin mi?', PREVIEW ? 'Bütün kayıtlar, plan ve borçlar bu tarayıcıdan silinir.' : 'Tablondaki verilere dokunulmaz. Bağlantın kalır ve bir sonraki eşitlemede kayıtların tablodan yeniden gelir. Eşitlenmemiş kayıt varsa kaybolur.', PREVIEW ? 'Hepsini sil' : 'Temizle', () => { const conn = state.conn; state = fresh(); state.conn = Object.assign(conn, {since: 0}); save(); ui.P = null; render(); scheduleSync(200); toast('Temizlendi'); }); break;
+    case 'confirm-yes': { const fn = pendingConfirm; pendingConfirm = null; closeSheet(); if (fn) fn(); break; }
+    case 'export': openExport(v); break;
+    case 'import': openImport(); break;
+    case 'ex-copy': { const txt = (window.__exp || {}).text || ''; const ta = $('#exText'); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Kopyalandı'), () => { if (ta) { ta.focus(); ta.select(); } toast('Metni seçip kopyalayabilirsin'); }); break; }
+    case 'ex-dl': { const x = window.__exp; if (!x) break; const url = URL.createObjectURL(new Blob([x.text], {type: x.type})); const l = document.createElement('a'); l.href = url; l.download = x.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); break; }
+    case 'im-go': { const f = $('#imFile').files[0]; if (f) f.text().then(doImport); else doImport($('#imText').value); break; }
+    case 'undo': { if (undoBuf) { const t = state.txs.find(x => x.id === undoBuf); if (t) { t.deleted = false; touch('txs', t); commit(); render(); toast('Geri alındı'); } undoBuf = null; } break; }
+    case 'snap': openSnap(id); break;
+    case 'snap-save': {
+      const bal = parseNum($('#snBal').value), it = parseNum($('#snInt').value), date = $('#snDate').value || today();
+      if (!Number.isFinite(bal)) { toast('Bakiyeyi rakamla gir'); break; }
+      const rec = {id: uid(), debtId: id, date, balance: round2(bal), interest: Number.isFinite(it) ? round2(it) : null, note: '', src: 'manual', createdAt: now(), deleted: false};
+      state.snaps.push(rec); touch('snaps', rec); commit(); closeSheet(); render(); toast('Bakiye kaydedildi'); break;
+    }
+    case 'debt-edit': openDebt(id); break;
+    case 'debt-save': {
+      const name = $('#dbName').value.trim(); if (!name) { toast('Borca bir ad ver'); break; }
+      const lim = parseNum($('#dbLimit').value);
+      if (id) { const d = state.debts.find(x => x.id === id); Object.assign(d, {name, limit: Number.isFinite(lim) && lim > 0 ? lim : null}); touch('debts', d); }
+      else {
+        const d = {id: uid(), name, kind: 'other', limit: Number.isFinite(lim) && lim > 0 ? lim : null, target: '', order: 50, src: 'manual', createdAt: now(), deleted: false};
+        state.debts.push(d); touch('debts', d);
+        const bal = parseNum(($('#dbBal') || {}).value);
+        if (Number.isFinite(bal)) { const sn = {id: uid(), debtId: d.id, date: today(), balance: round2(bal), interest: null, note: '', src: 'manual', createdAt: now(), deleted: false}; state.snaps.push(sn); touch('snaps', sn); }
+      }
+      commit(); closeSheet(); render(); toast('Kaydedildi'); break;
+    }
+    case 'debt-del': { const d = state.debts.find(x => x.id === id); confirmSheet('Borç silinsin mi?', `"${d ? d.name : ''}" ve bakiye kayıtları listeden kaldırılır. Ödeme kayıtların kalır.`, 'Borcu sil', () => { if (d) { d.deleted = true; touch('debts', d); } state.snaps.forEach(s => { if (s.debtId === id && !s.deleted) { s.deleted = true; touch('snaps', s); } }); commit(); render(); toast('Borç silindi'); }); break; }
+    case 'trip-edit': openTrip(id); break;
+    case 'trip-save': {
+      const name = $('#trName').value.trim(); if (!name) { toast('Geziye bir ad ver'); break; }
+      let gid = $('#trGroup').value;
+      if (gid === '__new') { gid = uid(); S().tripGroups.push({id: gid, name: name + ' gezisi', budget: 0, max: 0, notes: []}); touch('settings', S()); }
+      const rec = id ? tripOf(id) : {id: uid(), src: 'manual', createdAt: now(), deleted: false};
+      Object.assign(rec, {name, country: name, currency: $('#trCur').value, start: $('#trStart').value, end: $('#trEnd').value, group: gid});
+      if (!id) state.trips.push(rec);
+      touch('trips', rec); commit(); closeSheet(); render(); toast('Gezi kaydedildi'); break;
+    }
+    case 'trip-del': { const t = tripOf(id); confirmSheet('Gezi silinsin mi?', 'Geziye yazılmış harcamalar silinmez, sadece gezi etiketleri kalkar.', 'Geziyi sil', () => { if (t) { t.deleted = true; touch('trips', t); } for (const x of state.txs) if (x.trip === id) { x.trip = ''; touch('txs', x); } if (S().activeTrip === id) { S().activeTrip = ''; touch('settings', S()); } commit(); render(); toast('Gezi silindi'); }); break; }
+    case 'group-edit': openGroup(id); break;
+    case 'group-save': { const g = groupOf(id); if (!g) break; g.name = $('#grName').value.trim() || g.name; const b = parseNum($('#grBudget').value), m = parseNum($('#grMax').value); g.budget = Number.isFinite(b) ? b : 0; g.max = Number.isFinite(m) ? m : 0; touch('settings', S()); commit(); closeSheet(); render(); toast('Gezi bütçesi kaydedildi'); break; }
+    case 'plan-save': savePlan(); break;
+    case 'conn-save': {
+      const url = $('#cUrl').value.trim(), key = $('#cKey').value.trim();
+      if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url)) { toast('Adres https:// ile başlamalı'); break; }
+      if (!key) { toast('Gizli anahtarı gir'); break; }
+      const changed = url !== state.conn.url || key !== state.conn.key;
+      state.conn.url = url; state.conn.key = key; if (changed) state.conn.since = 0;
+      for (const c of COLS) for (const r of (c === 'settings' ? (state.settings.updatedAt ? [state.settings] : []) : state[c])) if (r.updatedAt && changed) state.dirty[c][r.id] = true;
+      save(); toast('Bağlanılıyor'); syncNow().then(() => toast(state.conn.lastError ? 'Bağlanamadı' : 'Bağlandı ve eşitlendi')); break;
+    }
+    case 'conn-off': confirmSheet('Bağlantı kaldırılsın mı?', 'Kayıtlar bu cihazda kalır ama tabloya gönderilmez.', 'Kaldır', () => { state.conn = fresh().conn; save(); render(); }); break;
+    case 'kp': if (F) kp(v); break;
+    case 'f-kind': if (F && F.kind !== v) { F.kind = v; F.cat = null; F.method = defaultMethod(v); F.inst = 1; if (v !== 'expense') { F.trip = ''; F.currency = 'TRY'; } rerenderSheet(sheetTx); } break;
+    case 'f-cat': F.cat = v; rerenderSheet(sheetTx); break;
+    case 'f-target': F.target = v; rerenderSheet(sheetTx); break;
+    case 'f-method': F.method = v; if (!isCredit(v)) F.inst = 1; rerenderSheet(sheetTx); break;
+    case 'f-inst': F.inst = Number(v); rerenderSheet(sheetTx); break;
+    case 'f-trip': { F.trip = v || ''; const tr = tripOf(F.trip); if (tr && tr.currency && !F.id) { F.currency = tr.currency; F.rate = null; } rerenderSheet(sheetTx); if (tr && F.currency !== 'TRY') fetchRate(); break; }
+    case 'f-cur': F.currency = v; F.rate = null; F.rateNote = ''; rerenderSheet(sheetTx); if (v !== 'TRY') fetchRate(); break;
+    case 'f-rate': fetchRate(); break;
+    case 'f-date': F.date = addDays(today(), Number(v)); rerenderSheet(sheetTx); break;
+    case 'f-quick': { const t = state.txs.find(x => x.id === id); if (t) { F.cat = t.cat; F.note = t.note; F.method = t.method; if (!F.s) F.s = amtToStr(t.amount); rerenderSheet(sheetTx); } break; }
+    case 'f-del': if (!F.del) { F.del = true; rerenderSheet(sheetTx); } else { const t = state.txs.find(x => x.id === F.id); if (t) { t.deleted = true; touch('txs', t); undoBuf = t.id; } commit(); closeSheet(); render(); toast('Kayıt silindi', {act: 'undo', label: 'Geri al'}); } break;
+    case 'f-save': saveTx(); break;
+  }
+});
+function savePlan() {
+  const P = $('#plP').value;
+  const val = el => { const n = parseNum(el.value); return Number.isFinite(n) ? round2(n) : null; };
+  const norm = x => x === null || x === undefined || x === '' ? null : +x;
+  const base = planOf(P);
+  const ch = {}, chL = {};
+  $$('[data-pl]').forEach(el => { const n = val(el), f = el.dataset.pl; if (!base || norm(base[f]) !== n) ch[f] = n; });
+  $$('[data-plim]').forEach(el => { const n = val(el), id = el.dataset.plim; if (!base || norm((base.limits || {})[id]) !== n) chL[id] = n; });
+  const limsChanged = Object.keys(chL).length > 0;
+  const livingTyped = !!($('[data-pl="living"]') || {dataset: {}}).dataset.touched;
+  if (!Object.keys(ch).length && !limsChanged) { toast('Değişiklik yok'); return; }
+  const apply = rec => {
+    for (const f of ['income', 'rent', 'trip']) if (f in ch && ch[f] !== null) rec[f] = ch[f];
+    if (limsChanged) { rec.limits = Object.assign({}, rec.limits || {}); for (const id in chL) { if (chL[id] === null) delete rec.limits[id]; else rec.limits[id] = chL[id]; } }
+    if ('living' in ch && ch.living !== null && (livingTyped || !limsChanged)) rec.living = ch.living;
+    else if (limsChanged) rec.living = round2(sum(LIVING, id => (rec.limits || {})[id]));
+    touch('plan', rec);
+  };
+  let rec = base;
+  if (!rec) { rec = {id: P, income: null, living: 0, rent: 0, trip: 0, limits: {}, targets: {}, src: 'manual', createdAt: now(), deleted: false}; state.plan.push(rec); }
+  apply(rec);
+  let n = 1;
+  if ($('#plFwd').checked) for (const r of live(state.plan)) if (r.id > P) { apply(r); n++; }
+  commit(); render(); toast(n > 1 ? `Plan ${n} döneme uygulandı` : 'Plan kaydedildi');
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { ui.q = t.value; const l = $('#txlist'); if (l) l.innerHTML = txList(); }
+  else if (t.id === 'fNote' && F) { F.note = t.value; const tn = $('#fTripNote'); if (tn) tn.innerHTML = liveNotes().trip; }
+  else if (t.dataset && t.dataset.plim !== undefined) { const lv = $('[data-pl="living"]'); if (lv && !lv.dataset.touched) { let s = 0, any = false; $$('[data-plim]').forEach(x => { const n = parseNum(x.value); if (Number.isFinite(n)) { s += n; any = true; } }); if (any) lv.value = NF0.format(s); } }
+  else if (t.dataset && t.dataset.pl === 'living') t.dataset.touched = '1';
+  else if (t.id === 'fRate' && F) { const r = parseNum(t.value); if (r > 0) { F.rate = r; $('#fAmtS').textContent = amtSub(); const ln = liveNotes(); const tn = $('#fTripNote'); if (tn) tn.innerHTML = ln.trip; } }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'fDate' && F) { F.date = t.value || today(); rerenderSheet(sheetTx); }
+  else if (t.id === 'fCurMore' && F && t.value) { F.currency = t.value; F.rate = null; F.rateNote = ''; rerenderSheet(sheetTx); fetchRate(); }
+  else if (t.id === 'startFile' && t.files[0]) { t.files[0].text().then(txt => { try { const r = importStart(JSON.parse(txt)); ui.P = null; render(); toast(`Başlangıç dosyası yüklendi: ${r.plan} dönem planı, ${r.debts} borç`); } catch (err) { toast(err.message || 'Dosya okunamadı'); } }); }
+  else if (t.id === 'plP') { ui.planP = t.value; render(); }
+  else if (t.id === 'sBudget') { const n = parseNum(t.value); S().budget = Number.isFinite(n) && n > 0 ? round2(n) : 0; settingsSaved(); }
+  else if (t.id === 'sRules') { S().rules = t.checked; settingsSaved(); }
+  else if (t.id === 'sStart') { const n = Math.round(Number(t.value)); if (n >= 1 && n <= 28) { S().startDay = n; ui.P = null; settingsSaved(true); } else { t.value = S().startDay; toast('1 ile 28 arasında bir gün gir'); } }
+  else if (t.id === 'sDue') { const n = Math.round(Number(t.value)); if (n >= 1 && n <= 28) { S().dueDay = n; settingsSaved(); } else { t.value = S().dueDay; toast('1 ile 28 arasında bir gün gir'); } }
+  else if (t.id === 'sMin') { const n = Math.round(Number(t.value)); if (n >= 1 && n <= 100) { S().minPct = n; settingsSaved(); } else t.value = S().minPct || 40; }
+  else if (t.dataset.mname) { const m = S().methods.find(x => x.id === t.dataset.mname); const v = t.value.trim(); if (m && v) { m.name = v; settingsSaved(); } else t.value = m ? m.name : ''; }
+});
+function settingsSaved(rerender) { touch('settings', S()); commit(); if (rerender) render(); toast('Kaydedildi'); }
+document.addEventListener('keydown', e => {
+  if ($('#sheet').hidden) return;
+  if (e.key === 'Escape') { closeSheet(); return; }
+  if (!F) return;
+  const inField = e.target instanceof Element && e.target.matches('input, textarea, select');
+  if (inField) { if (e.key === 'Enter' && e.target.id === 'fNote') { e.preventDefault(); saveTx(); } return; }
+  if (e.key === 'Enter' && e.target instanceof Element && e.target.closest('button')) return;
+  if (/^[0-9]$/.test(e.key)) { kp(e.key); e.preventDefault(); }
+  else if (e.key === ',' || e.key === '.') { kp(','); e.preventDefault(); }
+  else if (e.key === 'Backspace') { kp('del'); e.preventDefault(); }
+  else if (e.key === 'Enter') { e.preventDefault(); saveTx(); }
+});
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v !== ui.view && VIEWS.includes(v)) setView(v); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
+window.addEventListener('online', () => scheduleSync(300));
+setInterval(() => { if (document.visibilityState === 'visible') scheduleSync(0); }, 60000);
+
+/* ================= boot ================= */
+$$('[data-ic]').forEach(b => b.insertAdjacentHTML('afterbegin', icon(b.dataset.ic)));
+$('#pPrev').innerHTML = icon('left');
+$('#pNext').innerHTML = icon('right');
+$('#setBtn').innerHTML = icon('ayarlar');
+if (!state) { state = PREVIEW ? sampleState() : fresh(); save(); }
+const h0 = location.hash.slice(1);
+ui.view = VIEWS.includes(h0) ? h0 : 'ozet';
+render();
+scheduleSync(500);
+if (!PREVIEW && 'serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+})();
+</script>
+</body>
+</html>

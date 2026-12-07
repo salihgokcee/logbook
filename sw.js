@@ -1,5 +1,5 @@
 /* Logbook service worker: the app opens offline; data requests always go to the network. */
-const CACHE = 'logbook-990f6b210e';
+const CACHE = 'logbook-b067f8102f';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
